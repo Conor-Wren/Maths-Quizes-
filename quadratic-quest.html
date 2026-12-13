@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quadratic Quest</title>
+<style>
+:root{--ink:#14213d;--blue:#1f4e79;--gold:#ffb703;--good:#1b8a5a;--bad:#c8372d;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(160deg,#123a63,#2b6ca3 60%,#4a3f8f);overflow-x:hidden}
+.float{position:fixed;color:#ffffff22;font-size:64px;pointer-events:none;animation:bob 7s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-22px) rotate(10deg)}}
+main{position:relative;max-width:920px;margin:auto;padding:16px}
+.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 12px 34px #0005}
+h1{margin:0 0 4px;font-size:34px;color:var(--blue)}
+.hidden{display:none!important}
+input{width:100%;font-size:20px;padding:13px;border:2px solid #b9c8da;border-radius:12px;margin:10px 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:13px 20px;font-weight:700}
+.go{background:var(--gold);color:var(--ink);font-size:19px;width:100%}
+.plain{background:#e6eef6;color:var(--blue);font-size:14px}
+.rules{line-height:1.7;padding-left:20px}
+.hud{display:flex;justify-content:space-between;gap:8px;font-weight:700;flex-wrap:wrap}
+.bar{height:12px;background:#e3e9f0;border-radius:8px;overflow:hidden;margin:10px 0 2px}
+.bar i{display:block;height:100%;width:100%;background:var(--gold)}
+#zone{font-size:13px;height:18px;color:var(--bad);font-weight:700}
+.play{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+@media(max-width:700px){.play{grid-template-columns:1fr}}
+.eq{font:italic 25px Georgia,"Times New Roman",serif;text-align:center;background:#eef4fa;border-radius:12px;padding:10px;margin-bottom:8px}
+svg{width:100%;height:auto;max-height:52vh;display:block}
+#q{font-size:19px;font-weight:700;margin:0 0 12px}
+.opt{display:block;width:100%;text-align:left;margin-bottom:10px;background:#f3f6fa;border:2px solid #cfdae8;font-size:18px;color:var(--ink)}
+.opt:not(:disabled):hover{border-color:var(--blue);background:#e6eef6}
+.opt:disabled{cursor:default;color:var(--ink)}
+.opt.right{background:#d9f2e6;border-color:var(--good)}
+.opt.wrong{background:#fbe0de;border-color:var(--bad)}
+#msg{font-weight:800;min-height:26px;margin:6px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:18px}
+td{padding:11px 8px;border-bottom:1px solid #dde5ee}
+td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+tr.me{background:#fff3cd}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<main>
+
+<section id="start" class="card">
+  <h1>📈 Quadratic Quest</h1>
+  <p>Read the graph. Beat the clock. Get on the leaderboard.</p>
+  <ul class="rules">
+    <li>✅ Correct answers earn points, and quicker ones earn more</li>
+    <li>⚡ A rushed wrong answer costs you points</li>
+    <li>🐢 A wrong answer after careful thought costs nothing</li>
+  </ul>
+  <form id="form">
+    <input id="name" maxlength="16" placeholder="First name or nickname" autocomplete="off" aria-label="Your name">
+    <button class="go">Start the quiz 🚀</button>
+  </form>
+  <h3>🏆 Class leaderboard</h3>
+  <div class="board"></div>
+</section>
+
+<section id="game" class="card hidden">
+  <div class="hud"><span id="who"></span><span id="num"></span></div>
+  <div class="bar"><i id="time"></i></div>
+  <div id="zone"></div>
+  <div class="play">
+    <div><div class="eq" id="eq"></div><div id="graph"></div></div>
+    <div>
+      <p id="q"></p>
+      <div id="opts"></div>
+      <div id="msg" aria-live="polite"></div>
+      <button id="next" class="go hidden">Next ➜</button>
+    </div>
+  </div>
+</section>
+
+<section id="end" class="card hidden">
+  <h1 id="final"></h1>
+  <p id="stats"></p>
+  <h3>🏆 Class leaderboard</h3>
+  <div class="board"></div>
+  <div class="row">
+    <button id="again" class="go">Next player 🔁</button>
+    <button id="reset" class="plain">Teacher: clear leaderboard</button>
+  </div>
+</section>
+</main>
+
+<script>
+const LIMIT=20, FAST=6, KEY='quadraticQuestTop5';
+/* Shared leaderboard: paste your Google Apps Script web app address (ends in /exec) between the quotes.
+   Left blank, scores stay on this device only. */
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbyEBen_UnXLC1pv-bz1oqSr3peamblHtT52kEP11l1-L1gzw4MSedELoTeo5iJQf2x1/exec';
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const n=v=>String(v).replace('-','−');
+const pt=(x,y)=>`(${n(x)}, ${n(y)})`;
+const two=(p,q)=>{const s=[p,q].sort((a,b)=>a-b);return `x = ${n(s[0])} and x = ${n(s[1])}`};
+
+function term(c,v,first){
+  if(!c) return '';
+  const m=Math.abs(c), body=(m===1&&v?'':m)+v;
+  return first?(c<0?'−':'')+body:` ${c<0?'−':'+'} ${body}`;
+}
+
+function quadratic(){
+  const a=pick([1,1,-1]), h=rnd(-2,2), d=rnd(1,3);
+  const b=-2*a*h, c=a*(h*h-d*d);
+  return {a,h,d,b,c,r1:h-d,r2:h+d,v:-a*d*d,f:x=>a*(x-h)**2-a*d*d,
+    text:'f(x) = '+term(a,'x²',true)+term(b,'x')+term(c,'')};
+}
+
+/* one builder for each skill: [question, correct answer, wrong answers, extra line] */
+const TYPES=[
+ Q=>['Where does the graph cut the x-axis?', `${pt(Q.r1,0)} and ${pt(Q.r2,0)}`,
+   [`${pt(Math.min(-Q.r1,-Q.r2),0)} and ${pt(Math.max(-Q.r1,-Q.r2),0)}`,`${pt(0,Q.r1)} and ${pt(0,Q.r2)}`,`${pt(Q.r1-1,0)} and ${pt(Q.r2+1,0)}`,`${pt(Q.r1+1,0)} and ${pt(Q.r2+1,0)}`]],
+ Q=>['Where does the graph cut the y-axis?', pt(0,Q.c), [pt(Q.c,0),pt(0,-Q.c),pt(0,Q.v),pt(0,Q.c+1),pt(0,Q.c-2),pt(0,Q.c+2),pt(0,Q.c-1),pt(0,Q.c+3)]],
+ Q=>{const k=pick([-2,-1,1,2,3].filter(x=>Math.abs(x-Q.h)<=3));const y=Q.f(k);
+   return [`Use the graph to find f(${n(k)}).`, n(y), [n(-y),n(Q.f(-k)),n(y+1),n(y-2),n(y+3)]]},
+ Q=>{const m=pick([1,2,3].filter(x=>x!==Q.d));const k=Q.a*(m*m-Q.d*Q.d);
+   return [`Solve f(x) = ${n(k)}.`, two(Q.h-m,Q.h+m), [two(Q.r1,Q.r2),two(-Q.h-m,-Q.h+m),two(Q.h-m-1,Q.h+m+1),`x = ${n(Q.f(k))} only`,two(Q.h-m+1,Q.h+m+1)]]},
+ Q=>{const [p,q]=pick([[Q.h-2,Q.h+1],[Q.h-1,Q.h+2],[Q.h-3,Q.h+1],[Q.h-1,Q.h+3]]);
+   const s=Q.a*(p+q-2*Q.h), t=Q.f(p)-s*p;
+   const g='g(x) = '+(s?term(s,'x',true)+term(t,''):n(t));
+   return ['For what values of x is f(x) = g(x)?', two(p,q), [two(Q.r1,Q.r2),two(Q.f(p),Q.f(q)),two(-p,-q),two(p+1,q+1),two(p-1,q)], {g,s,t}]},
+ Q=>{const neg=pick([true,false]);const inside=`${n(Q.r1)} < x < ${n(Q.r2)}`, outside=`x < ${n(Q.r1)} or x > ${n(Q.r2)}`;
+   const isIn=(Q.a>0)===neg;
+   return [`For what values of x is f(x) ${neg?'negative':'positive'}?`, isIn?inside:outside,
+     [isIn?outside:inside, `x > ${n(Q.r1)}`, `x < ${n(Q.r2)}`, `${n(Q.r1-1)} < x < ${n(Q.r2+1)}`]]},
+ Q=>[`What is the ${Q.a>0?'minimum':'maximum'} point of the curve?`, pt(Q.h,Q.v), [pt(Q.v,Q.h),pt(-Q.h,Q.v),pt(Q.h,-Q.v),pt(0,Q.c),pt(Q.h+1,Q.v)]],
+ Q=>[`What is the ${Q.a>0?'minimum':'maximum'} value of f(x)?`, n(Q.v), [n(Q.h),n(-Q.v),n(Q.c),n(Q.v+1),n(Q.v-2)]],
+ Q=>{const up=pick([true,false]);const right=(Q.a>0)===up;
+   return [`For what values of x is f(x) ${up?'increasing':'decreasing'}?`, `x ${right?'>':'<'} ${n(Q.h)}`,
+     [`x ${right?'<':'>'} ${n(Q.h)}`,`x ${right?'>':'<'} ${n(Q.r1)}`,`x ${right?'>':'<'} ${n(Q.r2)}`,`x ${right?'>':'<'} ${n(Q.v)}`]]},
+ Q=>['What is the equation of the axis of symmetry?', `x = ${n(Q.h)}`, [`y = ${n(Q.h)}`,`x = ${n(-Q.h)}`,`x = ${n(Q.v)}`,`y = ${n(Q.v)}`,`x = ${n(Q.h+1)}`]]
+];
+
+function build(type){
+  const Q=quadratic();
+  const [q,right,wrong,line]=TYPES[type](Q);
+  const bad=shuffle([...new Set(wrong)].filter(w=>w!==right)).slice(0,3);
+  return {Q,q,right,line,opts:shuffle([right,...bad])};
+}
+
+function graph(Q,line){
+  const xa=Q.h-4, xb=Q.h+4, ys=[0];
+  for(let x=xa;x<=xb;x++) ys.push(Q.f(x));
+  const ya=Math.min(...ys)-1, yb=Math.max(...ys)+1;
+  const W=420,H=440,m=18, X=x=>m+(x-xa)/(xb-xa)*(W-2*m), Y=y=>m+(yb-y)/(yb-ya)*(H-2*m);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph of the function"><defs><clipPath id="c"><rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}"/></clipPath></defs>`;
+  const L=(x1,y1,x2,y2,col,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}"/>`;
+  const T=(x,y,t,anchor='middle')=>`<text x="${x}" y="${y}" font-size="13" text-anchor="${anchor}" fill="#44556b" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text>`;
+  for(let x=xa;x<=xb;x++) s+=L(X(x),Y(yb),X(x),Y(ya),'#dbe3ec',1);
+  for(let y=ya;y<=yb;y++) s+=L(X(xa),Y(y),X(xb),Y(y),'#dbe3ec',1);
+  s+=L(X(xa),Y(0),X(xb),Y(0),'#14213d',2)+L(X(0),Y(ya),X(0),Y(yb),'#14213d',2);
+  let d='';
+  for(let i=0;i<=160;i++){const x=xa+(xb-xa)*i/160;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(Q.f(x)).toFixed(1)}
+  s+=`<g clip-path="url(#c)"><path d="${d}" fill="none" stroke="#c8372d" stroke-width="3.5"/>`;
+  if(line) s+=L(X(xa),Y(line.s*xa+line.t),X(xb),Y(line.s*xb+line.t),'#1f4e79',3);
+  s+='</g>';
+  for(let x=xa;x<=xb;x++) if(x) s+=T(X(x),Y(0)+16,n(x));
+  const step=yb-ya>14?2:1;
+  for(let y=ya;y<=yb;y++) if(y&&y%step===0) s+=T(X(0)-6,Y(y)+4,n(y),'end');
+  s+=T(X(0)-7,Y(0)+16,'0','end')+T(W-7,Y(0)-7,'x')+T(X(0)+11,12,'y');
+  return s+'</svg>';
+}
+
+/* ---------- game ---------- */
+let player='', score=0, index=0, correct=0, order=[], cur, started=0, timer=0, answered=true, memory=[];
+
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:memory}catch(e){return memory}}
+function save(v){memory=v;try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+
+const shared=()=>!!SCRIPT_URL;
+async function api(options){
+  const r=await fetch(SCRIPT_URL,options);
+  const data=await r.json();
+  if(!r.ok||!Array.isArray(data.top)) throw new Error('leaderboard');
+  return data;
+}
+async function boards(mine){
+  const icons=['🥇','🥈','🥉','📐','🧮'];
+  let list=load();
+  if(shared()){
+    try{list=(await api()).top}
+    catch(e){document.querySelectorAll('.board').forEach(x=>x.textContent='The leaderboard is offline just now.');return}
+  }
+  document.querySelectorAll('.board').forEach(box=>{
+    box.textContent='';
+    if(!list.length){box.textContent='No scores yet. Be the first! π';return}
+    const tb=document.createElement('table');
+    list.forEach((e,i)=>{
+      const tr=tb.insertRow();
+      if(mine&&e.id===mine) tr.className='me';
+      tr.insertCell().textContent=icons[i]||(i+1)+'.';
+      tr.insertCell().textContent=e.name;
+      tr.insertCell().textContent=n(e.score);
+    });
+    box.append(tb);
+  });
+}
+
+function show(id){['start','game','end'].forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  player=$('name').value.trim();
+  if(!player){$('name').placeholder='Please type your name first';$('name').focus();return}
+  score=index=correct=0; order=shuffle(TYPES.map((_,i)=>i));
+  show('game'); ask();
+};
+
+function ask(){
+  cur=build(order[index]); answered=false;
+  $('who').textContent='👤 '+player;
+  $('num').textContent=`Question ${index+1} of ${order.length}`;
+  $('eq').textContent=cur.Q.text+(cur.line?'   and   '+cur.line.g:'');
+  $('graph').innerHTML=graph(cur.Q,cur.line);
+  $('q').textContent=cur.q;
+  $('msg').textContent=''; $('next').classList.add('hidden');
+  $('opts').textContent='';
+  cur.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.textContent=`${i+1}.  ${o}`; b.dataset.v=o;
+    b.onclick=()=>answer(o);
+    $('opts').append(b);
+  });
+  started=performance.now(); tick();
+  timer=setInterval(tick,100);
+}
+
+function tick(){
+  const t=(performance.now()-started)/1000;
+  $('time').style.width=Math.max(0,100*(1-t/LIMIT))+'%';
+  $('time').style.background=t<FAST?'var(--gold)':'var(--blue)';
+  $('zone').textContent=t<FAST?'⚡ Fast zone: don\'t rush a guess!':'';
+  if(t>=LIMIT) answer(null);
+}
+
+function answer(value){
+  if(answered) return;
+  answered=true; clearInterval(timer);
+  const t=(performance.now()-started)/1000;
+  let gain=0, text;
+  if(value===cur.right){gain=100+Math.round(100*Math.max(0,1-t/LIMIT));correct++;text='🎉 Correct!'}
+  else if(value===null) text='⏰ Time is up. Nothing lost.';
+  else if(t<FAST){gain=-50;text='💥 Too hasty! That one cost you.'}
+  else text='🤔 Not quite. Nothing lost.';
+  score+=gain;
+  $('msg').textContent=text; $('msg').style.color=value===cur.right?'var(--good)':'var(--bad)';
+  document.querySelectorAll('.opt').forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.v===cur.right) b.classList.add('right');
+    else if(b.dataset.v===value) b.classList.add('wrong');
+  });
+  $('next').textContent=index===order.length-1?'See my score 🏁':'Next ➜';
+  $('next').classList.remove('hidden'); $('next').focus();
+}
+
+$('next').onclick=()=>{ if(++index<order.length) ask(); else finish(); };
+
+async function finish(){
+  show('end');
+  $('final').textContent=`Well done, ${player}!`;
+  $('stats').textContent=`${correct} of ${order.length} correct. Saving your score…`;
+  let id, list;
+  try{
+    if(shared()){
+      // a plain-text body keeps this a simple request, which Apps Script accepts from any site
+      const data=await api({method:'POST',body:JSON.stringify({name:player,score})});
+      id=data.id; list=data.top;
+    }else{
+      id=Date.now()+'-'+rnd(0,1e6);
+      list=[...load(),{id,name:player,score}].sort((a,b)=>b.score-a.score);
+      save(list);
+    }
+  }catch(e){
+    $('stats').textContent=`${correct} of ${order.length} correct. Your score could not be saved.`;
+    boards(); return;
+  }
+  const place=list.findIndex(e=>e.id===id)+1, made=place>0&&place<=5;
+  $('final').textContent=`${made?'🏆':'💪'} Well done, ${player}!`;
+  $('stats').textContent=`${correct} of ${order.length} correct. `+(made?'You made the Top 5!':place?`You are number ${place} on the leaderboard.`:'');
+  boards(id);
+}
+
+let armed=false;
+$('again').onclick=()=>{armed=false;$('reset').textContent='Teacher: clear leaderboard';$('name').value='';boards();show('start');$('name').focus()};
+$('reset').onclick=()=>{
+  if(!armed){armed=true;$('reset').textContent='Click again to clear all scores';return}
+  armed=false;save([]);boards();$('reset').textContent='Teacher: clear leaderboard';
+};
+document.addEventListener('keydown',e=>{
+  if($('game').classList.contains('hidden')||answered) return;
+  const i=+e.key-1; if(cur.opts[i]!==undefined) answer(cur.opts[i]);
+});
+
+['π','√','∑','∞','Δ','x²','÷','θ'].forEach((s,i)=>{
+  const el=document.createElement('span');el.className='float';el.textContent=s;
+  el.style.left=(i%2?86+(i%3)*3:2+(i%3)*4)+'vw';el.style.top=(8+i*11.5)+'vh';el.style.animationDelay=-i+'s';
+  $('bg').append(el);
+});
+if(shared()) $('reset').classList.add('hidden');
+boards();
+</script>
+</body>
+</html>
