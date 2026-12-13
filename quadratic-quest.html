@@ -57,7 +57,7 @@ tr.me{background:#fff3cd}
     <input id="name" maxlength="16" placeholder="First name or nickname" autocomplete="off" aria-label="Your name">
     <button class="go">Start the quiz 🚀</button>
   </form>
-  <h3>🏆 Class leaderboard</h3>
+  <h3>🏆 Top 5</h3>
   <div class="board"></div>
 </section>
 
@@ -79,7 +79,7 @@ tr.me{background:#fff3cd}
 <section id="end" class="card hidden">
   <h1 id="final"></h1>
   <p id="stats"></p>
-  <h3>🏆 Class leaderboard</h3>
+  <h3>🏆 Top 5</h3>
   <div class="board"></div>
   <div class="row">
     <button id="again" class="go">Next player 🔁</button>
@@ -275,16 +275,16 @@ async function finish(){
       id=data.id; list=data.top;
     }else{
       id=Date.now()+'-'+rnd(0,1e6);
-      list=[...load(),{id,name:player,score}].sort((a,b)=>b.score-a.score);
+      list=[...load(),{id,name:player,score}].sort((a,b)=>b.score-a.score).slice(0,5);
       save(list);
     }
   }catch(e){
     $('stats').textContent=`${correct} of ${order.length} correct. Your score could not be saved.`;
     boards(); return;
   }
-  const place=list.findIndex(e=>e.id===id)+1, made=place>0&&place<=5;
+  const made=list.some(e=>e.id===id);
   $('final').textContent=`${made?'🏆':'💪'} Well done, ${player}!`;
-  $('stats').textContent=`${correct} of ${order.length} correct. `+(made?'You made the Top 5!':place?`You are number ${place} on the leaderboard.`:'');
+  $('stats').textContent=`${correct} of ${order.length} correct. `+(made?'You made the Top 5!':'Have another go to reach the Top 5.');
   boards(id);
 }
 
