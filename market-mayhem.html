@@ -607,7 +607,6 @@ function tick(){
   $('time').style.width=Math.max(0,100*(1-t/LIMIT))+'%';
   $('time').parentNode.classList.toggle('slow',t>=FAST);
   $('zone').textContent=t<FAST?'⚡ Fast zone: don\'t rush a guess!':'';
-  if(t>=LIMIT) answer(null);
 }
 
 function answer(value){
