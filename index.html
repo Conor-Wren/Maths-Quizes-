@@ -2,26 +2,39 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Maths Games</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:radial-gradient(1200px 700px at 20% -10%,#4c1d95,transparent),radial-gradient(1000px 700px at 100% 110%,#be123c,transparent),#0f172a;padding:28px 18px 50px}
-h1{text-align:center;font-size:clamp(32px,6vw,54px);margin:10px 0 4px;letter-spacing:.5px}
-p.sub{text-align:center;margin:0 0 34px;color:#cbd5e1;font-size:18px}
-.grid{max-width:1000px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px}
-a.card{display:block;text-decoration:none;color:#fff;border-radius:26px;padding:26px 24px 22px;min-height:230px;position:relative;overflow:hidden;box-shadow:0 20px 40px -18px #000c;border:2px solid #ffffff33;transition:transform .25s,box-shadow .25s}
-a.card:hover,a.card:focus-visible{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 28px 50px -16px #000d;outline:3px solid #facc15}
-.q{background:linear-gradient(145deg,#5b21b6,#7c3aed 55%,#0d9488)}
-.m{background:linear-gradient(145deg,#065f46,#0d9488 55%,#facc15)}
-.r{background:linear-gradient(145deg,#0f172a,#1d4ed8 50%,#e11d48)}
-.em{font-size:56px;line-height:1}h2{margin:12px 0 6px;font-size:26px}
-.card p{margin:0 0 16px;color:#f1f5f9;line-height:1.4}
-.go{display:inline-block;background:#facc15;color:#1e1b4b;font-weight:800;padding:10px 20px;border-radius:999px}
-footer{text-align:center;margin-top:36px;color:#94a3b8;font-size:14px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;padding:34px 18px 60px;overflow-x:hidden;
+background:radial-gradient(900px 600px at 15% -10%,#6d28d9aa,transparent 60%),radial-gradient(900px 650px at 100% 105%,#e11d48aa,transparent 60%),radial-gradient(600px 400px at 85% 10%,#06b6d444,transparent 60%),#070b1a}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 50% 30%,#000,transparent 75%)}
+header{text-align:center;position:relative}
+.mark{width:92px;height:92px;margin:6px auto 10px;filter:drop-shadow(0 0 22px #22d3eeaa);animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(2deg)}}
+h1{font-size:clamp(36px,7vw,64px);margin:0;letter-spacing:1px;font-weight:900;background:linear-gradient(90deg,#22d3ee,#a78bfa 45%,#fb7185,#facc15);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+p.sub{margin:8px 0 38px;color:#a5b4cf;font-size:18px;letter-spacing:.3px}
+.grid{max-width:1020px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;position:relative}
+a.card{display:block;text-decoration:none;color:#fff;border-radius:26px;padding:26px 24px 24px;min-height:240px;position:relative;overflow:hidden;border:1px solid #ffffff2e;background:#0e1530cc;box-shadow:0 22px 44px -20px #000,inset 0 1px 0 #ffffff22;transition:transform .25s,box-shadow .25s,border-color .25s}
+a.card:before{content:"";position:absolute;inset:0;opacity:.9;background:var(--g);z-index:0}
+a.card:after{content:"";position:absolute;inset:-40% -20% auto auto;width:240px;height:240px;border-radius:50%;background:var(--c);filter:blur(60px);opacity:.55;z-index:0}
+a.card>*{position:relative;z-index:1}
+a.card:hover,a.card:focus-visible{transform:translateY(-8px);border-color:var(--c);box-shadow:0 30px 60px -22px var(--c),0 0 0 1px var(--c);outline:none}
+.q{--c:#a78bfa;--g:linear-gradient(150deg,#2e1065ee,#4c1d95cc 60%,#0f172a)}
+.m{--c:#22d3ee;--g:linear-gradient(150deg,#042f2eee,#0e7490cc 60%,#0f172a)}
+.r{--c:#fb7185;--g:linear-gradient(150deg,#1e1b4bee,#9f1239cc 60%,#0f172a)}
+.ico{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:#ffffff14;border:1px solid #ffffff2e;box-shadow:0 0 24px -4px var(--c)}
+h2{margin:16px 0 6px;font-size:26px}
+.card p{margin:0 0 18px;color:#dbe4f5;line-height:1.45}
+.go{display:inline-block;color:#0b1020;background:var(--c);font-weight:800;padding:10px 22px;border-radius:999px;box-shadow:0 0 20px -2px var(--c)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<h1>🧮 Maths Games</h1>
+<header>
+<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#fb7185"/></linearGradient></defs><path d="M50 4 90 27v46L50 96 10 73V27Z" fill="#0b1020" stroke="url(#g)" stroke-width="5" stroke-linejoin="round"/><path d="M68 32H34l22 18-22 18h34" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h1>Maths Games</h1>
 <p class="sub">Pick a game, beat the clock and climb the class leaderboard.</p>
+</header>
 <div class="grid">
-<a class="card q" href="quadratic-quest.html"><div class="em">🏰</div><h2>Quadratic Quest</h2><p>Graphs, roots, turning points and trajectories across three magical lands.</p><span class="go">Play ➜</span></a>
-<a class="card m" href="market-mayhem.html"><div class="em">🛒</div><h2>Market Mayhem</h2><p>Financial maths: VAT, mark-up, currency, bills, interest and depreciation.</p><span class="go">Play ➜</span></a>
-<a class="card r" href="ratio-rally.html"><div class="em">🏎️</div><h2>Ratio Rally</h2><p>Ratio, time and speed. Get it right and you reach the finish line. Get it wrong and you crash.</p><span class="go">Play ➜</span></a>
+<a class="card q" href="quadratic-quest.html"><div class="ico">🏰</div><h2>Quadratic Quest</h2><p>Graphs, roots, turning points and trajectories across three magical lands.</p><span class="go">Play ➜</span></a>
+<a class="card m" href="market-mayhem.html"><div class="ico">🛒</div><h2>Market Mayhem</h2><p>Financial maths: VAT, mark-up, currency, bills, interest and depreciation.</p><span class="go">Play ➜</span></a>
+<a class="card r" href="ratio-rally.html"><div class="ico">🏎️</div><h2>Ratio Rally</h2><p>Ratio, time and speed. Get it right and you reach the finish line. Get it wrong and you crash.</p><span class="go">Play ➜</span></a>
 </div>
-<footer>St Mary's Secondary School, Edenderry</footer>
 </body></html>
