@@ -154,7 +154,7 @@ tr.me td{background:#ddd3fe!important;box-shadow:0 2px 0 #7c3aed inset,0 -2px 0 
 /* game */
 .hud span{background:#2a1b55;color:#fff3c4;border-radius:999px;padding:5px 14px;font-size:14px;font-family:Cinzel,serif}
 .bar{height:14px;border-radius:999px;background:#2a1b5522;box-shadow:inset 0 2px 4px #0002;margin:12px 0 4px}
-.bar i{border-radius:999px;background:linear-gradient(90deg,#f97316,#ffb800,#fde68a)!important;box-shadow:0 0 14px #ffb800aa;transition:width .1s linear}
+.bar i{border-radius:999px;transform-origin:left;background:linear-gradient(90deg,#f97316,#ffb800,#fde68a)!important;box-shadow:0 0 14px #ffb800aa;transition:width .1s linear}
 .bar.slow i{background:linear-gradient(90deg,#5b21b6,#0d9488,#5eead4)!important;box-shadow:0 0 14px #2dd4bf88}
 #zone{font-family:Cinzel,serif;font-size:12.5px;color:#c2410c;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
@@ -196,8 +196,8 @@ body[data-land=isles] .stage{background:linear-gradient(110deg,#2a1b70,#5b21b6 5
 .archie img{width:68px;height:68px;border-radius:50%;object-fit:cover;object-position:50% 15%;border:3px solid #ffb800;box-shadow:0 0 0 4px #7c3aed33;animation:bob 3.4s ease-in-out infinite;flex:none}
 .archie.talk img{animation:hop .5s cubic-bezier(.2,1.6,.4,1),bob 3.4s .5s ease-in-out infinite}
 @keyframes hop{40%{transform:translateY(-14px) rotate(6deg)}}
-#msg{position:relative;background:#fff;border-radius:20px 20px 20px 6px;padding:10px 16px;margin-bottom:12px;font-family:Cinzel,serif;font-size:16px;box-shadow:0 8px 20px #3b1d7a22;transition:opacity .2s}
-#msg:empty{opacity:0}
+#msg{position:relative;background:#fff;border-radius:20px 20px 20px 6px;padding:10px 16px;margin-bottom:12px;font-family:Cinzel,serif;font-size:16px;box-shadow:0 8px 20px #3b1d7a22;}
+#msg:empty{visibility:hidden}
 .archie.talk #msg{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
 #next{margin-top:6px;width:100%;animation:pop .4s both}
 .card.shake{animation:spin 14s linear infinite,shake .5s}
@@ -232,6 +232,32 @@ body[data-land=isles] .stage{background:linear-gradient(110deg,#2a1b70,#5b21b6 5
 .plain{border-radius:999px}
 @media(max-width:700px){main{padding:14px 10px}.card{border-radius:26px;padding:18px}.places{gap:8px}.places figure{width:31%;font-size:10.5px;padding:5px 5px 4px}.welcome img{width:64px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.curve{stroke-dashoffset:0}}
+
+/* podium */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:14px 0 6px;padding-top:6px}
+.step{flex:1;max-width:190px;display:flex;flex-direction:column;align-items:center;min-width:0}
+.hero{width:92%;max-width:120px;filter:drop-shadow(0 10px 8px #0004);animation:heroin .8s cubic-bezier(.2,1.5,.35,1) both,bob 3.4s ease-in-out infinite}
+.hero svg{display:block;width:100%;height:auto}
+.gold .hero{max-width:138px;animation-delay:.55s,1.4s}.silver .hero{animation-delay:.35s,.9s}.bronze .hero{animation-delay:.45s,0s}
+.glowy{animation:pulse 1.6s ease-in-out infinite}
+@keyframes heroin{from{opacity:0;transform:translateY(-60px) scale(.6)}}
+.who{max-width:100%;margin:4px 0 6px;padding:4px 12px;border-radius:999px;background:#2a1b55;color:#fff3c4;font:700 14px Cinzel,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:fade .4s .8s both}
+.block{width:100%;border-radius:16px 16px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding-top:10px;color:#2a1b55;position:relative;overflow:hidden;
+  transform-origin:bottom;animation:grow .7s cubic-bezier(.2,1.2,.4,1) both;box-shadow:inset 0 -10px 0 #0000001a,0 10px 20px -8px #0006}
+.block::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff70 50%,transparent 60%);transform:translateX(-100%);animation:sweep 4s ease-in-out infinite}
+.block b{font:700 20px Cinzel,serif}.medal{font-size:20px}.pts{font:700 18px Cinzel,serif}
+.gold .block{height:156px;background:linear-gradient(180deg,#ffe58a,#ffb800 60%,#d97706);animation-delay:.2s}
+.silver .block{height:124px;background:linear-gradient(180deg,#f1f5f9,#cbd5e1 60%,#94a3b8)}
+.bronze .block{height:100px;background:linear-gradient(180deg,#fcd9b6,#e09a5f 60%,#b45309);animation-delay:.1s}
+@keyframes grow{from{transform:scaleY(0)}}
+.step.empty .hero{opacity:.28;filter:grayscale(1)}.step.empty .who{background:#2a1b5555;font-weight:400;font-style:italic}
+.step.me .who{background:linear-gradient(90deg,#7c3aed,#0d9488);box-shadow:0 0 0 3px #ffd56a,0 0 18px #7c3aed}
+.gold::before{content:'👑';font-size:28px;margin-bottom:-12px;z-index:1;animation:heroin .7s 1s both,float 2.4s 1.7s ease-in-out infinite}
+.runners{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:7px}
+.runners li{display:flex;gap:12px;align-items:center;background:#ffffffb8;border-radius:16px;padding:9px 14px;animation:slide .5s .9s both}
+.runners li+li{animation-delay:1s}.runners .nm{flex:1}.runners b{font-family:Cinzel,serif}
+.runners li.me{background:#ddd3fe;box-shadow:0 0 0 2px #7c3aed inset}
+@media(max-width:700px){.podium{gap:6px}.who{font-size:12px;padding:3px 8px}.gold .block{height:130px}.silver .block{height:106px}.bronze .block{height:88px}.block b{font-size:16px}.pts{font-size:15px}}
 </style>
 </head>
 <body>
@@ -406,8 +432,36 @@ async function api(options){
   if(!r.ok||!Array.isArray(data.top)) throw new Error('leaderboard');
   return data;
 }
+const HEROES=[
+ /* 1st: Archie the wizard */
+ `<svg viewBox="0 0 120 150" aria-hidden="true"><defs><radialGradient id="orb"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#5eead4"/><stop offset="1" stop-color="#0d9488" stop-opacity="0"/></radialGradient></defs>
+  <line x1="98" y1="40" x2="92" y2="146" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><circle cx="98" cy="36" r="14" fill="url(#orb)" class="glowy"/>
+  <path d="M30 146 42 86h36l12 60Z" fill="#5b21b6"/><path d="M60 86v60" stroke="#ffb800" stroke-width="3"/>
+  <g fill="#ffd56a"><path d="M44 112l2 4 4 1-4 2-2 4-2-4-4-2 4-1Z"/><path d="M74 128l2 4 4 1-4 2-2 4-2-4-4-2 4-1Z"/><circle cx="52" cy="134" r="2"/><circle cx="72" cy="104" r="2"/></g>
+  <path d="M42 94 22 118l6 5 18-20Z" fill="#6d28d9"/><path d="M78 94 94 68l6 4-16 28Z" fill="#6d28d9"/><circle cx="96" cy="66" r="6" fill="#f2c9a0"/>
+  <circle cx="60" cy="66" r="17" fill="#f2c9a0"/><path d="M43 70q17 44 34 0q-5 6-17 6t-17-6Z" fill="#fff"/><path d="M50 71q10 6 20 0" fill="none" stroke="#e5e7eb" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="54" cy="63" r="2.2" fill="#1e293b"/><circle cx="66" cy="63" r="2.2" fill="#1e293b"/><path d="M48 58q6-4 10 0M62 58q6-4 10 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M32 52h56l-4 6H36Z" fill="#0d9488"/><path d="M38 52 58 2l26 50Z" fill="#0d9488"/><path d="M40 47h42" stroke="#ffb800" stroke-width="5"/><path d="M60 24l2.5 5 5.5 1-4 4 1 5.5-5-2.6-5 2.6 1-5.5-4-4 5.5-1Z" fill="#ffd56a"/></svg>`,
+ /* 2nd: the Vertex Knight */
+ `<svg viewBox="0 0 120 150" aria-hidden="true"><path d="M58 8q24-6 20 26" fill="none" stroke="#dc2626" stroke-width="10" stroke-linecap="round"/>
+  <rect x="38" y="84" width="44" height="50" rx="10" fill="#cbd5e1"/><path d="M38 100h44" stroke="#94a3b8" stroke-width="3"/><rect x="40" y="132" width="16" height="14" rx="4" fill="#64748b"/><rect x="64" y="132" width="16" height="14" rx="4" fill="#64748b"/>
+  <path d="M60 82v52" stroke="#dc2626" stroke-width="6"/>
+  <path d="M14 88h30v26q0 18-15 24-15-6-15-24Z" fill="#1e3a8a" stroke="#ffb800" stroke-width="3"/><path d="M19 122q10-34 20 0" fill="none" stroke="#ffd56a" stroke-width="3.5"/>
+  <path d="M84 120 104 36" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/><path d="M78 114h16" stroke="#ffb800" stroke-width="5" stroke-linecap="round"/>
+  <path d="M38 50q0-26 22-26t22 26v24q0 10-22 12-22-2-22-12Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2.5"/><rect x="44" y="52" width="32" height="7" rx="3" fill="#1e293b"/><path d="M60 26v52" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="52" cy="55.5" r="2" fill="#5eead4"/><circle cx="68" cy="55.5" r="2" fill="#5eead4"/></svg>`,
+ /* 3rd: the Trajectory Archer */
+ `<svg viewBox="0 0 120 150" aria-hidden="true"><path d="M96 30q-34 50 0 100" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M96 30v100" stroke="#e5e7eb" stroke-width="1.5"/>
+  <path d="M30 80 104 80" stroke="#8a5a2b" stroke-width="3"/><path d="M104 80l-9-5v10Z" fill="#94a3b8"/><path d="M30 80l-6-5m6 5-6 5" stroke="#f97316" stroke-width="3"/>
+  <rect x="24" y="72" width="12" height="44" rx="4" fill="#92400e" transform="rotate(-14 30 94)"/><path d="M26 70l-4-10m10 9 0-11m6 12 4-10" stroke="#f97316" stroke-width="3"/>
+  <path d="M40 146 46 88h28l6 58Z" fill="#15803d"/><path d="M46 112h28" stroke="#92400e" stroke-width="5"/><path d="M46 110h4v6h-4Z" fill="#ffb800"/>
+  <path d="M70 92l22-10 2 6-22 10Z" fill="#15803d"/>
+  <path d="M38 64q0-34 22-34t22 34q0 18-22 22-22-4-22-22Z" fill="#166534"/><circle cx="60" cy="64" r="15" fill="#f2c9a0"/>
+  <circle cx="54" cy="63" r="2.2" fill="#1e293b"/><circle cx="66" cy="63" r="2.2" fill="#1e293b"/><path d="M54 71q6 5 12 0" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M44 56q16-14 32 0" stroke="#166534" stroke-width="6" fill="none"/><path d="M78 40 96 30l-6 14Z" fill="#dc2626"/></svg>`
+];
+const PLACE=[{n:'1st',m:'🥇',c:'gold'},{n:'2nd',m:'🥈',c:'silver'},{n:'3rd',m:'🥉',c:'bronze'}];
 async function boards(mine){
-  const icons=['🥇','🥈','🥉','📐','🧮'];
   let list=load();
   if(shared()){
     try{list=(await api()).top}
@@ -415,16 +469,23 @@ async function boards(mine){
   }
   document.querySelectorAll('.board').forEach(box=>{
     box.textContent='';
-    if(!list.length){box.textContent='No scores yet. Be the first! π';return}
-    const tb=document.createElement('table');
-    list.forEach((e,i)=>{
-      const tr=tb.insertRow();
-      if(mine&&e.id===mine) tr.className='me';
-      tr.insertCell().textContent=icons[i]||(i+1)+'.';
-      tr.insertCell().textContent=e.name;
-      tr.insertCell().textContent=n(e.score);
+    const pod=document.createElement('div'); pod.className='podium';
+    [1,0,2].forEach(i=>{
+      const e=list[i], p=PLACE[i], col=document.createElement('div');
+      col.className='step '+p.c+(e?'':' empty')+(e&&mine&&e.id===mine?' me':'');
+      col.innerHTML=`<div class="hero">${HEROES[i]}</div><div class="who"></div><div class="block"><b><span class="medal">${p.m}</span> ${p.n}</b><span class="pts"></span></div>`;
+      col.querySelector('.who').textContent=e?e.name:'Awaiting a hero';
+      col.querySelector('.pts').textContent=e?n(e.score):'';
+      pod.append(col);
     });
-    box.append(tb);
+    box.append(pod);
+    const rest=list.slice(3,5);
+    if(rest.length){
+      const ul=document.createElement('ol'); ul.className='runners'; ul.start=4;
+      rest.forEach((e,k)=>{const li=document.createElement('li'); if(mine&&e.id===mine) li.className='me';
+        li.innerHTML=`<span>${['📐','🧮'][k]}</span><span class="nm"></span><b></b>`; li.querySelector('.nm').textContent=e.name; li.querySelector('b').textContent=n(e.score); ul.append(li)});
+      box.append(ul);
+    }
   });
 }
 
@@ -476,6 +537,7 @@ function askNow(){
   $('eq').textContent=cur.Q.text+(cur.line?'   and   '+cur.line.g:'');
   $('graph').innerHTML=t===10?`<img src="${ART.arch}" alt="">`:graph(cur.Q,cur.line);
   $('q').textContent=cur.q;
+  if(!calm) [$('q'),$('eq')].forEach(el=>el.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:320,easing:'ease-out'}));
   $('msg').textContent=''; $('next').classList.add('hidden');
   $('opts').textContent='';
   cur.opts.forEach((o,i)=>{
@@ -588,9 +650,12 @@ function fx(value,gain){
   if(value===cur.right){
     const b=[...document.querySelectorAll('.opt')].find(b=>b.dataset.v===cur.right).getBoundingClientRect();
     burst(b.left+b.width/2,b.top+b.height/2,26);
-    card.classList.remove('glow'); void card.offsetWidth; card.classList.add('glow');
-  }else if(gain<0){card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake')}
-  const a=document.querySelector('.archie'); a.classList.remove('talk'); void a.offsetWidth; a.classList.add('talk');
+    if(!calm) card.animate([{boxShadow:'0 0 0 0 #34d39900'},{boxShadow:'0 0 90px 14px #34d39999'},{boxShadow:'0 0 0 0 #34d39900'}],{duration:900,easing:'ease-out',composite:'add'});
+  }else if(gain<0&&!calm){card.animate([{translate:'0'},{translate:'-9px'},{translate:'9px'},{translate:'-6px'},{translate:'6px'},{translate:'0'}],{duration:450})}
+  if(!calm){
+    document.querySelector('.archie img').animate([{translate:'0 0',rotate:'0deg'},{translate:'0 -14px',rotate:'6deg'},{translate:'0 0',rotate:'0deg'}],{duration:500,easing:'cubic-bezier(.2,1.6,.4,1)',composite:'add'});
+    $('msg').animate([{opacity:0,scale:'.7'},{opacity:1,scale:'1'}],{duration:350,easing:'cubic-bezier(.2,1.5,.4,1)'});
+  }
 }
 function celebrate(){
   const r=$('badge').getBoundingClientRect();
@@ -613,8 +678,6 @@ function celebrate(){
     requestAnimationFrame(tick);
   })(0);
 })();
-document.querySelector('.archie').addEventListener('animationend',e=>e.currentTarget.classList.remove('talk'));
-$('game').addEventListener('animationend',e=>{if(e.target===$('game'))$('game').classList.remove('shake','glow')});
 setScene('realm');
 </script>
 </body>
