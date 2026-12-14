@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trig Trek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Caveat:wght@500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root {
+  /* "The teacher's desk": the same tokens as Name That Question and the CBA 1 Grader. */
+  --desk: #ebe1cf; --desk-line: #e2d6c1; --desk-deep: #d9cbb2;
+  --paper: var(--desk); --sheet: #fbf8f1; --card: #fffdf8;
+  --grid: rgb(64 84 104 / .07); --grid-major: rgb(64 84 104 / .11);
+  --ink: #28313c; --muted: #6a675f; --faint: #9a958a; --line: #e0d6c6; --line-strong: #cbbfab;
+  --surface-2: #f4efe4;
+  --slate: #2f3a48; --slate-fg: #f6f1e7; --slate-hover: #3c4959;
+  --accent: #2f3a48; --accent-ink: #f6f1e7;
+  --terracotta: #b95b3c; --sage: #557563; --mustard: #e3b13f;
+  --note-y: #f7d978; --note-p: #f4cbb8; --note-b: #cfe1e7; --note-g: #cfe0cf;
+  --l1: #34557c; --l2: #557563; --l3: #b95b3c; --l4: #a87900; --l5: #5e4a7a; --l6: #2c5463;
+  --good: #3f6e52; --good-bg: #dcebdf; --bad: #a9442a; --bad-bg: #f6dcd2; --star: #a87900;
+  --shadow: 0 1px 1px rgb(60 40 20 / .06), 0 6px 18px rgb(60 40 20 / .09);
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --script: "Caveat", "Segoe Print", cursive;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --math: "STIX Two Text", "Cambria Math", Georgia, serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 20px 16px 56px; display: flex; flex-direction: column; gap: 18px; }
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; cursor: pointer; background: none; border: 0; padding: 0; }
+.brand svg { width: 30px; height: 24px; }
+.nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { border: 1.5px solid var(--line); background: var(--card); padding: 9px 16px; border-radius: 10px; font-weight: 600; font-size: 15px; }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.big { padding: 13px 22px; font-size: 17px; border-radius: 12px; }
+.btn[disabled] { opacity: .45; cursor: default; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; line-height: 1.05; }
+h2 { font-size: 24px; font-weight: 800; }
+h3 { font-size: 18px; font-weight: 700; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.script { font-family: var(--script); font-size: 22px; color: var(--terracotta); }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.sheet { background-color: var(--sheet); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); }
+.hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: stretch; }
+.hero p.lead { font-size: 18px; max-width: 56ch; margin-top: 10px; }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+.rank { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+.rank .name { font-family: var(--display); font-size: 28px; font-weight: 800; }
+.bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--terracotta); transition: width .4s; }
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+.lvl { text-align: left; background: var(--card); border: 1px solid var(--line); border-left: 8px solid var(--c, var(--slate)); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow); }
+.lvl:hover { border-color: var(--ink); border-left-color: var(--c, var(--slate)); }
+.lvl .num { font-family: var(--script); font-size: 22px; color: var(--c); line-height: 1; }
+.lvl .meta { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); margin-top: 4px; }
+.stars { color: var(--star); letter-spacing: 2px; font-size: 18px; }
+.stars .off { color: var(--line-strong); }
+.soh { display: inline-flex; gap: 8px; font-family: var(--script); font-size: 22px; flex-wrap: wrap; }
+.soh span { background: var(--note-y); padding: 0 10px; border-radius: 6px; transform: rotate(-1.5deg); }
+.soh span:nth-child(2) { background: var(--note-p); transform: rotate(1.2deg); }
+.soh span:nth-child(3) { background: var(--note-b); transform: rotate(-.8deg); }
+.playbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.playbar .grow { flex: 1; min-width: 160px; }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.score { font-variant-numeric: tabular-nums; font-weight: 700; }
+.stage { background-color: var(--sheet); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+.stage svg { display: block; width: 100%; height: auto; }
+.qcard { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px 26px; display: flex; flex-direction: column; gap: 16px; }
+.qcard .label { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.qrow { display: grid; grid-template-columns: 1fr 250px; gap: 18px; align-items: center; }
+@media (max-width: 700px) { .qrow { grid-template-columns: 1fr; } }
+.qtext { font-family: var(--math); font-size: clamp(20px, 2.4vw, 25px); line-height: 1.5; }
+.tri svg { width: 100%; height: auto; display: block; }
+.step { font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.fnrow { display: flex; gap: 10px; flex-wrap: wrap; }
+.fn { border: 2px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 22px; font-family: var(--math); font-size: 22px; font-weight: 600; min-width: 90px; }
+.fn:hover { border-color: var(--ink); }
+.fn.on { border-color: var(--good); background: var(--good-bg); }
+.fn.no { border-color: var(--bad); background: var(--bad-bg); animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.inputrow { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.inputrow input { border: 2px solid var(--line-strong); background: #fff; border-radius: 12px; padding: 11px 14px; font-size: 22px; font-family: var(--math); width: 170px; }
+.inputrow .unit { font-family: var(--math); font-size: 22px; color: var(--muted); }
+.clue { border: 1.5px dashed var(--accent); border-radius: 12px; padding: 12px 14px; background: color-mix(in srgb, var(--accent) 7%, var(--card)); font-size: 16px; }
+.feedback { border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.feedback.good { background: var(--good-bg); } .feedback.bad { background: var(--bad-bg); }
+.feedback .verdict { font-family: var(--display); font-weight: 800; font-size: 21px; }
+.feedback.good .verdict { color: var(--good); } .feedback.bad .verdict { color: var(--bad); }
+.solution { border-top: 1px solid rgb(0 0 0 / .1); padding-top: 10px; font-family: var(--math); font-size: 19px; display: flex; flex-direction: column; gap: 3px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.sumgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.tile .big { font-family: var(--display); font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.lab { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+@media (max-width: 800px) { .lab { grid-template-columns: 1fr; } }
+.slider { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+.slider label { display: flex; justify-content: space-between; font-weight: 700; }
+.slider input[type=range] { width: 100%; accent-color: var(--terracotta); }
+.readout { font-family: var(--math); font-size: 19px; display: grid; gap: 8px; }
+.readout .r { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dotted var(--line-strong); padding-bottom: 6px; }
+.up { color: var(--good); font-weight: 700; } .down { color: var(--bad); font-weight: 700; }
+.sr { position: absolute; left: -9999px; }
+noscript { display: block; padding: 20px; }
+
+/* ---- v2 additions: motion, leaderboard ---- */
+.btn,.fn,.lvl{position:relative;overflow:hidden;transition:transform .16s cubic-bezier(.2,.9,.3,1.3),box-shadow .16s,border-color .16s,background .2s}
+.btn:hover:not([disabled]),.fn:hover:not([disabled]){transform:translateY(-2px);box-shadow:0 6px 14px rgb(60 40 20 / .14)}
+.lvl:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 12px 26px rgb(60 40 20 / .18)}
+.btn:active:not([disabled]),.fn:active:not([disabled]){transform:translateY(0) scale(.97)}
+.fn.no:hover{transform:none}
+.rip{position:absolute;border-radius:50%;background:rgb(255 255 255 / .55);pointer-events:none;transform:scale(0)}
+.tagyr{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--note-b);color:var(--slate);border:1.5px solid var(--slate);border-radius:999px;padding:2px 10px;vertical-align:middle}
+.board ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.board li{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700}
+.board li.me{background:var(--note-y);border-color:var(--star)}
+.board li .pos{width:26px;font-family:var(--display);font-size:20px;text-align:center}
+.board li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board li .sc{font-variant-numeric:tabular-nums}
+.podium{display:block;width:100%;max-width:480px;margin:6px auto 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line-strong);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
+.chip.on{background:var(--slate);color:var(--slate-fg);border-color:var(--slate)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<noscript>Trig Trek needs JavaScript switched on to run.</noscript>
+<div class="wrap" id="app"></div>
+<script>
+(function () {
+'use strict';
+
+/* ================================================================== helpers */
+const NS = 'http://www.w3.org/2000/svg';
+const INK = '#28313c', TERRA = '#b95b3c', SAGE = '#557563', MUST = '#e3b13f', SLATE = '#2f3a48';
+const WOOD = '#b88a52', WOOD_D = '#8a5a2b', PAPER = '#fffdf8', DESK_DEEP = '#d9cbb2', NOTE_B = '#cfe1e7', NOTE_Y = '#f7d978', NOTE_P = '#f4cbb8';
+const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const ri = (a, b) => Math.floor(rnd(a, b + 1));
+const pick = a => a[ri(0, a.length - 1)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const r1 = x => Math.round(x * 10) / 10;
+const fmt = (x, d = 1) => (Math.round(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function html(tag, attrs, inner) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) { if (k === 'class') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  if (inner != null) e.innerHTML = inner;
+  return e;
+}
+
+/* ============================================================ leaderboard + fx */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyEBen_UnXLC1pv-bz1oqSr3peamblHtT52kEP11l1-L1gzw4MSedELoTeo5iJQf2x1/exec';
+const NAME_KEY = 'trigTrek.name';
+const speedBonus = secs => Math.round(100 * clamp((100 - secs) / 90, 0, 1));
+async function lbGet(game) {
+  const r = await fetch(SCRIPT_URL + '?game=' + encodeURIComponent(game));
+  const j = await r.json(); return j.top || [];
+}
+async function lbPost(game, name, score) {
+  const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ game, name, score }) });
+  return r.json();
+}
+function fxFlash(color) {
+  if (REDUCED) return;
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:60;box-shadow:inset 0 0 140px 24px ' + color;
+  document.body.appendChild(d);
+  d.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { duration: 750 }).onfinish = () => d.remove();
+}
+function fxShake(node) {
+  if (REDUCED || !node) return;
+  node.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(9px)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(0)' }], { duration: 400, easing: 'ease-out' });
+}
+function fxBanner(text) {
+  if (REDUCED) return;
+  const d = document.createElement('div');
+  d.textContent = text;
+  d.style.cssText = 'position:fixed;left:50%;top:76px;z-index:70;pointer-events:none;background:#e3b13f;color:#28313c;font:800 22px Fraunces,Georgia,serif;padding:8px 22px;border-radius:999px;border:2.5px solid #28313c;box-shadow:0 8px 22px rgb(60 40 20 / .3)';
+  document.body.appendChild(d);
+  d.animate([{ transform: 'translate(-50%,-30px) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,0) scale(1.08)', opacity: 1, offset: .25 }, { transform: 'translate(-50%,0) scale(1)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-20px) scale(.95)', opacity: 0 }], { duration: 1400, easing: 'ease-out' }).onfinish = () => d.remove();
+}
+function fxEnter(main) {
+  if (REDUCED || !main.animate) return;
+  Array.prototype.forEach.call(main.children, (c, i) => c.animate([{ opacity: 0, transform: 'translateY(16px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: i * 70, easing: 'cubic-bezier(.2,.9,.3,1.15)', fill: 'backwards' }));
+}
+document.addEventListener('pointerdown', e => {
+  if (REDUCED) return;
+  const b = e.target.closest && e.target.closest('.btn,.fn,.lvl,.chip');
+  if (!b || b.disabled) return;
+  const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 1.6;
+  const d = document.createElement('span'); d.className = 'rip';
+  d.style.cssText = 'width:' + s + 'px;height:' + s + 'px;left:' + (e.clientX - r.left - s / 2) + 'px;top:' + (e.clientY - r.top - s / 2) + 'px';
+  b.appendChild(d);
+  d.animate([{ transform: 'scale(0)', opacity: .7 }, { transform: 'scale(1)', opacity: 0 }], { duration: 560, easing: 'ease-out' }).onfinish = () => d.remove();
+});
+
+/* ============================================================ animation core */
+let runId = 0;
+const cancelAnim = () => { runId++; };
+const easeIn = t => t * t, easeOut = t => 1 - (1 - t) * (1 - t);
+const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const lin = t => t;
+function tween(ms, f, ease) {
+  const id = runId; ease = ease || lin;
+  return new Promise(res => {
+    if (REDUCED || ms <= 0) { f(1); res(true); return; }
+    const t0 = performance.now();
+    (function step(now) {
+      if (id !== runId) { res(false); return; }
+      const t = Math.min(1, (now - t0) / ms);
+      f(ease(t));
+      if (t < 1) requestAnimationFrame(step); else res(true);
+    })(t0);
+  });
+}
+const sleep = ms => new Promise(r => setTimeout(r, REDUCED ? 0 : ms));
+
+/* ================================================================ stick figure */
+function makeFigure(parent, o) {
+  o = o || {};
+  const g = el('g', {}, parent), col = o.color || INK;
+  const st = { stroke: col, 'stroke-width': 3.3, 'stroke-linecap': 'round', fill: 'none' };
+  const legL = el('line', st, g), legR = el('line', st, g);
+  if (o.pack) el('rect', { x: -12, y: -39, width: 8, height: 15, rx: 2, fill: o.pack, stroke: col, 'stroke-width': 2 }, g);
+  el('line', Object.assign({}, st, { x1: 0, y1: -20, x2: 0, y2: -38 }), g);
+  const armL = el('line', st, g), armR = el('line', st, g);
+  el('circle', { cx: 0, cy: -46, r: 7, fill: PAPER, stroke: col, 'stroke-width': 3 }, g);
+  if (o.hat) el('path', { d: 'M-9 -49 L0 -61 L9 -49 Z', fill: o.hat, stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round' }, g);
+  const s = { x: 0, y: 0, rot: 0, flip: 1, sc: 1, ll: 0, lr: 0, al: 0, ar: 0 };
+  function limb(line, x0, y0, len, a) {
+    const r = rad(a);
+    line.setAttribute('x1', x0); line.setAttribute('y1', y0);
+    line.setAttribute('x2', x0 + Math.sin(r) * len); line.setAttribute('y2', y0 + Math.cos(r) * len);
+  }
+  function set(p) {
+    Object.assign(s, p);
+    limb(legL, 0, -20, 21, s.ll); limb(legR, 0, -20, 21, s.lr);
+    limb(armL, 0, -37, 16, s.al); limb(armR, 0, -37, 16, s.ar);
+    g.setAttribute('transform', 'translate(' + s.x + ' ' + s.y + ') rotate(' + s.rot + ') scale(' + (s.flip * s.sc) + ' ' + s.sc + ')');
+  }
+  function walk(phase, amp) {
+    amp = amp || 30;
+    const a = Math.sin(phase) * amp;
+    set({ ll: a, lr: -a, al: -a * .8, ar: a * .8 });
+  }
+  set({});
+  return { g, set, walk, s };
+}
+
+/* ============================================================== scene helpers */
+function newStage(box, label) {
+  box.innerHTML = '';
+  const svg = el('svg', { viewBox: '0 0 640 340', role: 'img', 'aria-label': label }, box);
+  el('line', { x1: 14, y1: 290, x2: 626, y2: 290, stroke: INK, 'stroke-width': 3, 'stroke-linecap': 'round' }, svg);
+  for (let x = 28; x < 626; x += 14) el('line', { x1: x, y1: 292, x2: x - 8, y2: 302, stroke: INK, 'stroke-opacity': .22, 'stroke-width': 1.5 }, svg);
+  return svg;
+}
+function bubble(svg, x, y, text, kind) {
+  const w = Math.max(64, text.length * 8.4 + 24), h = 30;
+  const fill = kind === 'good' ? '#dcebdf' : kind === 'bad' ? '#f6dcd2' : NOTE_Y;
+  const stroke = kind === 'good' ? '#3f6e52' : kind === 'bad' ? '#a9442a' : '#a87900';
+  const g = el('g', { opacity: 0 }, svg);
+  el('rect', { x: -w / 2, y: -h, width: w, height: h, rx: 9, fill, stroke, 'stroke-width': 2 }, g);
+  el('path', { d: 'M-6 -1 L0 9 L6 -1 Z', fill, stroke, 'stroke-width': 2, 'stroke-linejoin': 'round' }, g);
+  el('rect', { x: -5, y: -3, width: 10, height: 4, fill }, g);
+  const t = el('text', { x: 0, y: -10, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: INK, 'font-family': 'Atkinson Hyperlegible, Segoe UI, sans-serif' }, g);
+  t.textContent = text;
+  g.setAttribute('transform', 'translate(' + clamp(x, w / 2 + 6, 634 - w / 2) + ' ' + Math.max(y, h + 10) + ')');
+  tween(260, u => g.setAttribute('opacity', u));
+  return g;
+}
+function burst(svg, x, y, n) {
+  n = n || 9;
+  const items = [];
+  for (let i = 0; i < n; i++) {
+    const t = el('text', { 'font-size': 20, 'text-anchor': 'middle', fill: i % 2 ? MUST : TERRA, 'font-weight': 700, opacity: 0 }, svg);
+    t.textContent = '✦';
+    items.push({ t, a: i / n * Math.PI * 2 + rnd(-.2, .2), d: rnd(34, 78) });
+  }
+  return tween(1000, u => items.forEach(it => {
+    it.t.setAttribute('x', x + Math.cos(it.a) * it.d * u);
+    it.t.setAttribute('y', y + Math.sin(it.a) * it.d * u + 40 * u * u);
+    it.t.setAttribute('opacity', 1 - u * u);
+  })).then(() => items.forEach(it => it.t.remove()));
+}
+function puff(svg, x, y) {
+  const c = el('circle', { cx: x, cy: y, r: 3, fill: '#cbbfab', opacity: .9 }, svg);
+  tween(550, u => { c.setAttribute('r', 3 + 9 * u); c.setAttribute('cy', y - 10 * u); c.setAttribute('opacity', .85 * (1 - u)); }).then(() => c.remove());
+}
+function sparks(svg, x, y) {
+  for (let i = 0; i < 4; i++) {
+    const l = el('line', { stroke: MUST, 'stroke-width': 2.5, 'stroke-linecap': 'round', opacity: 1 }, svg);
+    const a = rnd(-2.6, -.5), d = rnd(10, 26);
+    tween(380, u => { l.setAttribute('x1', x + Math.cos(a) * d * u); l.setAttribute('y1', y + Math.sin(a) * d * u); l.setAttribute('x2', x + Math.cos(a) * (d * u + 6)); l.setAttribute('y2', y + Math.sin(a) * (d * u + 6)); l.setAttribute('opacity', 1 - u); }).then(() => l.remove());
+  }
+}
+function tower(svg, E, kind) {
+  /* a rocky tower whose top-left corner is E */
+  el('rect', { x: E.x, y: E.y, width: Math.max(0, Math.min(110, 630 - E.x)), height: Math.max(0, 290 - E.y), fill: '#cbbfab', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
+  for (let y = E.y + 24; y < 286; y += 26) el('line', { x1: E.x + 8, y1: y, x2: E.x + 8 + 36, y2: y, stroke: INK, 'stroke-opacity': .18, 'stroke-width': 2 }, svg);
+  const out = {};
+  if (kind === 'hut') {
+    const x0 = E.x + 42;
+    el('rect', { x: x0 - 20, y: E.y - 26, width: 40, height: 26, fill: NOTE_Y, stroke: INK, 'stroke-width': 2.5 }, svg);
+    el('path', { d: 'M' + (x0 - 26) + ' ' + (E.y - 26) + ' L' + x0 + ' ' + (E.y - 46) + ' L' + (x0 + 26) + ' ' + (E.y - 26) + ' Z', fill: TERRA, stroke: INK, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+    el('rect', { x: x0 - 5, y: E.y - 16, width: 10, height: 16, fill: WOOD_D, stroke: INK, 'stroke-width': 1.5 }, svg);
+    el('line', { x1: x0 + 12, y1: E.y - 34, x2: x0 + 12, y2: E.y - 74, stroke: INK, 'stroke-width': 2.5 }, svg);
+    out.flag = el('path', { fill: SAGE, stroke: INK, 'stroke-width': 1.8 }, svg);
+    out.door = { x: x0, y: E.y };
+    out.wave = t => {
+      const px = x0 + 12, py = E.y - 74, w = 28, h = 16;
+      out.flag.setAttribute('d', 'M' + px + ' ' + py + ' Q' + (px + w / 2) + ' ' + (py + 4 * Math.sin(t)) + ' ' + (px + w) + ' ' + (py + 4 * Math.sin(t + 1.5) + h / 2) + ' Q' + (px + w / 2) + ' ' + (py + h + 4 * Math.sin(t + .6)) + ' ' + px + ' ' + (py + h) + ' Z');
+    };
+    out.wave(0);
+  } else if (kind === 'station') {
+    el('rect', { x: E.x - 4, y: E.y - 52, width: 52, height: 52, fill: NOTE_B, stroke: INK, 'stroke-width': 2.5 }, svg);
+    el('rect', { x: E.x + 8, y: E.y - 40, width: 14, height: 14, fill: PAPER, stroke: INK, 'stroke-width': 1.8 }, svg);
+    el('circle', { cx: E.x - 4, cy: E.y - 46, r: 7, fill: PAPER, stroke: INK, 'stroke-width': 2.5 }, svg);
+  } else {
+    el('line', { x1: E.x, y1: E.y, x2: E.x + Math.min(110, 630 - E.x), y2: E.y, stroke: TERRA, 'stroke-width': 4 }, svg);
+  }
+  return out;
+}
+function arcLabel(svg, B, theta, label) {
+  const r = 46, a = rad(theta);
+  el('path', { d: 'M' + (B.x + r) + ' ' + B.y + ' A' + r + ' ' + r + ' 0 0 0 ' + (B.x + r * Math.cos(a)) + ' ' + (B.y - r * Math.sin(a)), fill: 'none', stroke: TERRA, 'stroke-width': 2 }, svg);
+  const t = el('text', { x: B.x + r + 8, y: B.y - 8, 'font-size': 17, 'font-family': 'STIX Two Text, Georgia, serif', 'font-weight': 600, fill: TERRA }, svg);
+  t.textContent = label;
+}
+
+/* the geometry shared by the hill, cable car and ramp scenes */
+function geom(q) {
+  const T = q.T, B = { x: 70, y: 290 };
+  const s = Math.min(380 / T.A, 205 / T.O);
+  return { B, s, E: { x: B.x + T.A * s, y: B.y - T.O * s } };
+}
+function studentGeom(q, v) {
+  const T = q.T;
+  v = clamp(v, 0.05, q.exact * 3 + 1);
+  let adj, opp;
+  switch (q.key) {
+    case 'num-sin': opp = v; adj = Math.sqrt(Math.max(T.H * T.H - v * v, 0)); break;
+    case 'num-cos': adj = v; opp = Math.sqrt(Math.max(T.H * T.H - v * v, 0)); break;
+    case 'num-tan': adj = T.A; opp = v; break;
+    case 'den-sin': opp = T.O; adj = Math.sqrt(Math.max(v * v - T.O * T.O, 0)); break;
+    case 'den-cos': adj = T.A; opp = Math.sqrt(Math.max(v * v - T.A * T.A, 0)); break;
+    case 'den-tan': adj = v; opp = T.O; break;
+    default: { const th = clamp(v, 4, 86); adj = T.H * Math.cos(rad(th)); opp = T.H * Math.sin(rad(th)); }
+  }
+  return { adj, opp, theta: deg(Math.atan2(opp, adj)) };
+}
+function studentEnd(q, v, g) {
+  const gs = studentGeom(q, v);
+  return { gs, Es: { x: clamp(g.B.x + gs.adj * g.s, g.B.x + 12, 620), y: clamp(g.B.y - gs.opp * g.s, 26, g.B.y - 8) } };
+}
+const lerp = (a, b, u) => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
+
+/* ================================================================ SCENE 1: ladder */
+function sceneLadder(box, q) {
+  const svg = newStage(box, 'A ladder, a wall with a ledge and a flowerpot, and a person ready to climb');
+  const wallX = 534, gy = 290, T = q.T;
+  el('rect', { x: wallX, y: 18, width: 110, height: gy - 18, fill: DESK_DEEP, stroke: INK, 'stroke-width': 3 }, svg);
+  for (let y = gy - 28; y > 24; y -= 28) el('line', { x1: wallX, y1: y, x2: wallX + 110, y2: y, stroke: INK, 'stroke-opacity': .15, 'stroke-width': 1.5 }, svg);
+  const sc = Math.min((gy - 46) / (T.h * 1.2), (wallX - 100) / (T.b * 1.7), 62);
+  let potG = null;
+  function ledge(hw) {
+    const y = gy - clamp(hw * sc, 12, gy - 26);
+    const g = el('g', {}, svg);
+    el('rect', { x: wallX - 44, y, width: 44, height: 7, fill: WOOD, stroke: INK, 'stroke-width': 2.5 }, g);
+    potG = el('g', { transform: 'translate(' + (wallX - 24) + ' ' + y + ')' }, g);
+    el('line', { x1: 0, y1: -14, x2: 0, y2: -27, stroke: SAGE, 'stroke-width': 2.5 }, potG);
+    [[-7, -26], [0, -33], [7, -26]].forEach(p => el('circle', { cx: p[0], cy: p[1], r: 6, fill: NOTE_P, stroke: INK, 'stroke-width': 1.8 }, potG));
+    el('path', { d: 'M-10 0 L-8 -14 L8 -14 L10 0 Z', fill: TERRA, stroke: INK, 'stroke-width': 2 }, potG);
+    return y;
+  }
+  if (q.mode !== 'legh') ledge(T.h);
+  const lg = el('g', {}, svg);
+  function setLadder(F, P) {
+    lg.innerHTML = '';
+    const dx = P.x - F.x, dy = P.y - F.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy * 5.5, ny = ux * 5.5;
+    [1, -1].forEach(s => el('line', { x1: F.x + nx * s, y1: F.y + ny * s, x2: P.x + nx * s, y2: P.y + ny * s, stroke: WOOD_D, 'stroke-width': 4.2, 'stroke-linecap': 'round' }, lg));
+    for (let d = 14; d < L - 6; d += 16) el('line', { x1: F.x + ux * d + nx, y1: F.y + uy * d + ny, x2: F.x + ux * d - nx, y2: F.y + uy * d - ny, stroke: WOOD_D, 'stroke-width': 3 }, lg);
+  }
+  const fig = makeFigure(svg, { pack: SAGE, hat: NOTE_Y });
+  fig.set({ x: 110, y: gy, flip: 1 });
+  if (q.mode === 'legh') {
+    const t = el('text', { x: wallX - 8, y: 60, 'text-anchor': 'end', 'font-size': 24, 'font-family': 'Caveat, cursive', 'font-weight': 700, fill: TERRA }, svg);
+    t.textContent = 'ledge goes here → ?';
+  }
+
+  async function play(v, ok) {
+    let Lw, bw, topw, winw, out;
+    if (q.mode === 'hyp') { Lw = clamp(v, 0.3, T.L * 2.2); bw = T.b; topw = Math.sqrt(Math.max(Lw * Lw - bw * bw, 0)); winw = T.h; out = v < q.exact ? 'short' : 'long'; }
+    else if (q.mode === 'legb') { bw = clamp(v, 0.2, T.L * 0.995); Lw = T.L; topw = Math.sqrt(Math.max(Lw * Lw - bw * bw, 0)); winw = T.h; out = v > q.exact ? 'short' : 'long'; }
+    else { Lw = T.L; bw = T.b; topw = T.h; winw = clamp(v, 0.3, T.h * 2); out = v > q.exact ? 'short' : 'long'; }
+    if (ok) { out = 'ok'; if (q.mode === 'hyp') { Lw = T.L; topw = T.h; } if (q.mode === 'legb') { bw = T.b; topw = T.h; } if (q.mode === 'legh') winw = T.h; }
+    if (q.mode === 'legh') ledge(winw);
+    const F = { x: wallX - clamp(bw * sc, 24, wallX - 60), y: gy };
+    const P = { x: wallX, y: gy - clamp(topw * sc, 8, gy - 18) };
+    const Lpx = Math.hypot(P.x - F.x, P.y - F.y);
+    const phi0 = deg(Math.atan2(F.y - P.y, P.x - F.x));
+    const tipAt = phi => ({ x: F.x + Lpx * Math.cos(rad(phi)), y: F.y - Lpx * Math.sin(rad(phi)) });
+    const onLad = (A, B, u) => { const p = lerp(A, B, u); return { x: p.x - 6, y: p.y }; };
+    // walk to the foot, raise the ladder
+    await tween(600, u => fig.set({ x: 110 + (F.x - 40 - 110) * u }) || fig.walk(u * 14, 26), easeIO);
+    fig.set({ ll: 0, lr: 0, al: 0, ar: 0 });
+    await tween(950, u => { const phi = 172 + (phi0 - 172) * u; setLadder(F, tipAt(phi)); fig.set({ al: 60 * Math.sin(u * 3), ar: 60 * Math.sin(u * 3) }); }, easeOut);
+    setLadder(F, P);
+    // climb
+    const top = out === 'long' ? 0.9 : 1;
+    await tween(300, u => fig.walk(u * 6, 20) || fig.set({ x: F.x - 40 + 34 * u }));
+    await tween(1600, u => {
+      const p = onLad(F, P, u * top); const ph = u * 15;
+      fig.set({ x: p.x, y: p.y, ll: 28 * Math.sin(ph), lr: -28 * Math.sin(ph), al: 110 + 40 * Math.sin(ph), ar: 110 - 40 * Math.sin(ph) });
+    }, easeIO);
+    const pTop = onLad(F, P, top);
+    if (out === 'ok') {
+      fig.set({ ll: 0, lr: 0, al: 20, ar: 175 });
+      await sleep(200);
+      burst(svg, wallX - 26, P.y - 40);
+      bubble(svg, pTop.x, pTop.y - 70, 'Perfect fit!', 'good');
+      await tween(900, u => fig.set({ ar: 175 - 25 * Math.sin(u * 18) }));
+    } else if (out === 'short') {
+      fig.set({ ll: 10, lr: -10, al: 40, ar: 178 });
+      bubble(svg, pTop.x, pTop.y - 72, 'Just out of reach!', 'bad');
+      await tween(700, u => fig.set({ rot: 3 * Math.sin(u * 20) * (1 - u) }));
+      const y0 = P.y, y1 = Math.min(gy - 30, P.y + (gy - P.y) * 0.55);
+      await tween(900, u => {
+        const ty = y0 + (y1 - y0) * u, fx = wallX - Math.sqrt(Math.max(Lpx * Lpx - (gy - ty) * (gy - ty), 4));
+        setLadder({ x: fx, y: gy }, { x: wallX, y: ty }); fig.set({ x: wallX - 6, y: ty });
+      }, easeIn);
+      await tween(450, u => fig.set({ x: wallX - 12 - 20 * u, y: y1 + (gy - y1) * easeIn(u), rot: -80 * u }));
+      puff(svg, wallX - 30, gy - 4);
+    } else {
+      fig.set({ ll: 0, lr: 0, al: 150, ar: 150 });
+      bubble(svg, pTop.x, pTop.y - 72, 'Whoa, too steep!', 'bad');
+      await tween(1400, u => {
+        const phi = phi0 + (168 - phi0) * u, Tp = tipAt(phi), p = lerp(F, Tp, top);
+        setLadder(F, Tp); fig.set({ x: p.x, y: p.y, rot: -(phi - phi0) });
+      }, easeIn);
+      puff(svg, F.x - 80, gy - 4);
+    }
+  }
+  return { play };
+}
+
+/* ================================================== SCENE 2: boardwalk to the hut */
+function sceneWalk(box, q) {
+  const svg = newStage(box, 'A boardwalk waiting to be built up to a hut on a rocky tower, with a hiker at the bottom');
+  const g = geom(q), B = g.B, E = g.E;
+  const tw = tower(svg, E, 'hut');
+  el('line', { x1: B.x, y1: B.y, x2: E.x, y2: E.y, stroke: TERRA, 'stroke-width': 2, 'stroke-dasharray': '7 6', opacity: .85 }, svg);
+  arcLabel(svg, B, q.T.theta, q.showTheta);
+  const walkG = el('g', {}, svg);
+  const fig = makeFigure(svg, { pack: SAGE, hat: TERRA });
+  fig.set({ x: 28, y: 290 });
+  let tt = 0;
+  const flagLoop = () => { if (!svg.isConnected) return; tt += .12; tw.wave(tt); if (!REDUCED) requestAnimationFrame(flagLoop); };
+  flagLoop();
+
+  async function play(v, ok) {
+    const { gs, Es: Es0 } = studentEnd(q, v, g);
+    const Es = ok ? E : Es0, th = ok ? q.T.theta : gs.theta;
+    const out = ok ? 'ok' : (th > q.T.theta ? 'steep' : 'shallow');
+    // build the boardwalk (posts, then deck)
+    for (let x = B.x + 22; x < Es.x - 8; x += 28) {
+      const yp = B.y + (Es.y - B.y) * (x - B.x) / (Es.x - B.x);
+      el('line', { x1: x, y1: yp + 3, x2: x, y2: 290, stroke: WOOD_D, 'stroke-width': 4, 'stroke-linecap': 'round' }, walkG);
+    }
+    const deck = el('line', { x1: B.x, y1: B.y, x2: B.x, y2: B.y, stroke: WOOD_D, 'stroke-width': 11, 'stroke-linecap': 'round' }, walkG);
+    const deck2 = el('line', { x1: B.x, y1: B.y, x2: B.x, y2: B.y, stroke: WOOD, 'stroke-width': 7, 'stroke-linecap': 'round' }, walkG);
+    await tween(750, u => { const p = lerp(B, Es, u); [deck, deck2].forEach(d => { d.setAttribute('x2', p.x); d.setAttribute('y2', p.y); }); }, easeOut);
+    const at = (u, lean) => { const p = lerp(B, Es, u); fig.set({ x: p.x, y: p.y - 5, rot: lean === undefined ? th * .3 : lean }); };
+    await tween(550, u => { fig.set({ x: 28 + (B.x - 28) * u, rot: 0 }); fig.walk(u * 12); }, easeIO);
+    if (out === 'ok' || out === 'shallow') {
+      await tween(1800, u => { at(u); fig.walk(u * 30); }, easeIO);
+      if (out === 'ok') {
+        await tween(600, u => { fig.set({ x: E.x + (tw.door.x - E.x) * u, y: E.y, rot: 0 }); fig.walk(u * 12); });
+        fig.set({ ll: 0, lr: 0, al: 175, ar: 175 });
+        bubble(svg, tw.door.x, E.y - 90, 'Summit!', 'good');
+        burst(svg, tw.door.x, E.y - 60);
+        await tween(1400, u => { tt += .25; tw.wave(tt); fig.set({ al: 175 - 15 * Math.sin(u * 22), ar: 175 + 15 * Math.sin(u * 22) }); });
+      } else {
+        fig.set({ ll: 0, lr: 0, al: 20, ar: 150, rot: 0 });
+        el('line', { x1: Es.x, y1: Es.y - 4, x2: E.x, y2: E.y - 4, stroke: TERRA, 'stroke-width': 2.5, 'stroke-dasharray': '4 5' }, svg);
+        bubble(svg, Es.x, Es.y - 78, 'The boardwalk stops short!', 'bad');
+        await tween(900, u => fig.set({ al: 20 + 10 * Math.sin(u * 14) }));
+      }
+    } else {
+      await tween(1100, u => { at(u * .55); fig.walk(u * 26); }, easeIO);
+      bubble(svg, fig.s.x, fig.s.y - 80, 'Too steep to grip!', 'bad');
+      await tween(500, u => { fig.set({ rot: th * .3 - 18 * Math.sin(u * 12) }); fig.walk(u * 70, 40); });
+      await tween(900, u => {
+        at(.55 * (1 - u), -22); fig.walk(u * 40, 45);
+        if (!REDUCED && Math.random() < .25) puff(svg, fig.s.x, fig.s.y);
+      }, easeIn);
+      at(0, -10); fig.set({ ll: 0, lr: 0, al: 30, ar: 30 });
+    }
+  }
+  return { play };
+}
+
+/* ================================================================ SCENE 3: cable car */
+function sceneCable(box, q) {
+  const svg = newStage(box, 'A cable car station at the bottom, a station on top of a rocky tower, and a cabin waiting to ride');
+  const g = geom(q), B = g.B, E = g.E, H0 = 46;
+  el('rect', { x: B.x - 56, y: B.y - 52, width: 52, height: 52, fill: NOTE_B, stroke: INK, 'stroke-width': 2.5 }, svg);
+  el('rect', { x: B.x - 46, y: B.y - 40, width: 14, height: 14, fill: PAPER, stroke: INK, 'stroke-width': 1.8 }, svg);
+  tower(svg, E, 'station');
+  el('line', { x1: B.x - 4, y1: B.y - H0, x2: E.x, y2: E.y - H0, stroke: TERRA, 'stroke-width': 2, 'stroke-dasharray': '7 6', opacity: .85 }, svg);
+  arcLabel(svg, { x: B.x - 4, y: B.y - H0 }, q.T.theta, q.showTheta);
+  const cabG = el('g', {}, svg);
+  const cabin = el('g', {}, cabG);
+  el('line', { x1: 0, y1: 0, x2: 0, y2: 10, stroke: INK, 'stroke-width': 3 }, cabin);
+  el('rect', { x: -19, y: 10, width: 38, height: 26, rx: 5, fill: NOTE_P, stroke: INK, 'stroke-width': 2.5 }, cabin);
+  [-9, 9].forEach(x => { el('rect', { x: x - 6, y: 15, width: 12, height: 10, fill: PAPER, stroke: INK, 'stroke-width': 1.5 }, cabin); el('circle', { cx: x, cy: 20, r: 3, fill: INK }, cabin); });
+  const hat = el('circle', { r: 5, fill: MUST, stroke: INK, 'stroke-width': 1.5, opacity: 0 }, svg);
+  const P0 = { x: B.x - 4, y: B.y - H0 };
+  const cablePath = el('path', { fill: 'none', stroke: INK, 'stroke-width': 3 }, svg);
+  const pos = (P1, sag, u) => {
+    const c = { x: (P0.x + P1.x) / 2, y: (P0.y + P1.y) / 2 + sag };
+    return { x: (1 - u) * (1 - u) * P0.x + 2 * (1 - u) * u * c.x + u * u * P1.x, y: (1 - u) * (1 - u) * P0.y + 2 * (1 - u) * u * c.y + u * u * P1.y, c };
+  };
+  const drawCable = (P1, sag) => { const p = pos(P1, sag, .5); cablePath.setAttribute('d', 'M' + P0.x + ' ' + P0.y + ' Q' + p.c.x + ' ' + p.c.y + ' ' + P1.x + ' ' + P1.y); };
+  drawCable({ x: E.x, y: E.y - H0 }, 0);
+  const place = (P1, sag, u, sway) => {
+    const p = pos(P1, sag, u), y = Math.min(p.y, 290 - 36 - 10);
+    cabin.setAttribute('transform', 'translate(' + p.x + ' ' + y + ') rotate(' + (sway || 0) + ')');
+    return { x: p.x, y, onGround: p.y > y };
+  };
+  place({ x: E.x, y: E.y - H0 }, 0, 0);
+
+  async function play(v, ok) {
+    const { gs, Es: Es0 } = studentEnd(q, v, g);
+    const th = ok ? q.T.theta : gs.theta;
+    const out = ok ? 'ok' : (th > q.T.theta ? 'steep' : 'shallow');
+    const P1 = ok ? { x: E.x, y: E.y - H0 } : { x: Es0.x, y: Es0.y - H0 };
+    drawCable(P1, 0);
+    if (out === 'ok') {
+      await tween(2200, u => place(P1, 0, u, 3 * Math.sin(u * 9) * (1 - u)), easeIO);
+      place(P1, 0, 1, 0); bubble(svg, P1.x, P1.y - 70, 'Ding! Smooth ride', 'good'); burst(svg, P1.x + 20, P1.y - 40);
+      await sleep(900);
+    } else if (out === 'steep') {
+      await tween(1100, u => place(P1, 0, .8 * u, 4 * Math.sin(u * 20)), easeIn);
+      bubble(svg, P1.x - 40, P1.y - 70, 'Too steep: hold on!', 'bad');
+      const base = pos(P1, 0, .8);
+      await tween(1700, u => {
+        place(P1, 0, .8, 40 * Math.exp(-u * 3) * Math.sin(u * 16));
+        hat.setAttribute('opacity', 1 - u); hat.setAttribute('cx', base.x + 40 * u); hat.setAttribute('cy', base.y + 20 - 90 * u + 150 * u * u);
+      });
+    } else {
+      const len = Math.hypot(P1.x - P0.x, P1.y - P0.y);
+      let last = 0;
+      await tween(800, u => { drawCable(P1, len * .42 * u); place(P1, len * .42 * u, .15 * u, 0); }, easeOut);
+      bubble(svg, B.x + 120, P0.y - 60, 'The cable sags!', 'bad');
+      await tween(1800, u => {
+        const r = place(P1, len * .42, .15 + .5 * easeOut(u), 0);
+        if (r.onGround && !REDUCED && u - last > .08) { last = u; sparks(svg, r.x, 288); }
+      });
+    }
+  }
+  return { play };
+}
+
+/* ================================================================== SCENE 4: skate ramp */
+function sceneRamp(box, q) {
+  const svg = newStage(box, 'A flat-topped platform on the right, a skateboarder on the left ready to ride up a ramp');
+  const g = geom(q), B = g.B, E = g.E;
+  tower(svg, E, 'plat');
+  el('path', { d: 'M' + B.x + ' ' + B.y + ' L' + E.x + ' ' + E.y + ' L' + E.x + ' ' + B.y + ' Z', fill: 'none', stroke: TERRA, 'stroke-width': 2, 'stroke-dasharray': '7 6', opacity: .85 }, svg);
+  const rampG = el('g', {}, svg);
+  const rider = el('g', {}, svg);
+  el('rect', { x: -19, y: -7, width: 38, height: 5, rx: 2.5, fill: SLATE }, rider);
+  [-12, 12].forEach(x => el('circle', { cx: x, cy: -2, r: 3.4, fill: TERRA, stroke: INK, 'stroke-width': 1.2 }, rider));
+  const fig = makeFigure(rider, { color: INK, hat: MUST });
+  fig.set({ x: 0, y: -7, ll: 14, lr: -14, al: 50, ar: -50 });
+  const put = (x, y, rot) => rider.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + (rot || 0) + ')');
+  put(28, 290, 0);
+
+  async function play(v, ok) {
+    const { gs } = studentEnd(q, v, g);
+    const th = ok ? q.T.theta : gs.theta;
+    const out = ok ? 'ok' : (th > q.T.theta ? 'steep' : 'shallow');
+    const Lpx = q.T.H * g.s, a = rad(th);
+    const Es = ok ? E : { x: B.x + Lpx * Math.cos(a), y: B.y - Lpx * Math.sin(a) };
+    el('path', { d: 'M' + B.x + ' ' + B.y + ' L' + Es.x + ' ' + Es.y + ' L' + Es.x + ' ' + B.y + ' Z', fill: WOOD, stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' }, rampG);
+    for (let i = 1; i < 6; i++) { const p = lerp(B, Es, i / 6); el('line', { x1: p.x, y1: p.y + 3, x2: p.x, y2: 290, stroke: WOOD_D, 'stroke-opacity': .5, 'stroke-width': 2 }, rampG); }
+    const on = u => { const p = lerp(B, Es, u); return { x: p.x, y: p.y - 1, r: -th }; };
+    await tween(700, u => put(28 + (B.x - 28) * u, 290, 0), easeIO);
+    if (out === 'ok') {
+      await tween(1400, u => { const p = on(u); put(p.x, p.y, p.r); }, easeIn);
+      await tween(500, u => put(E.x + 6 + 40 * u, E.y - 1, -th * (1 - u)), easeOut);
+      fig.set({ al: 170, ar: -170 });
+      await tween(800, u => put(E.x + 46 + 30 * u, E.y - 1 - 46 * Math.sin(u * Math.PI), 360 * u));
+      put(E.x + 78, E.y - 1, 0);
+      bubble(svg, E.x + 76, E.y - 90, 'Landed it!', 'good'); burst(svg, E.x + 76, E.y - 50);
+      await sleep(900);
+    } else if (out === 'shallow') {
+      await tween(1500, u => { const p = on(u); put(p.x, p.y, p.r); }, easeOut);
+      const p = on(1);
+      bubble(svg, p.x - 10, p.y - 78, 'Too shallow: no way up!', 'bad');
+      await tween(250, u => put(p.x + 7 * u, p.y, p.r));
+      await tween(1000, u => { const q2 = on(1 - .85 * u); put(q2.x, q2.y, q2.r); }, easeIn);
+    } else {
+      await tween(1000, u => { const p = on(.72 * u); put(p.x, p.y, p.r); }, easeIn);
+      bubble(svg, on(.72).x - 30, on(.72).y - 80, 'Too steep: nosedive!', 'bad');
+      await tween(1200, u => {
+        const p = on(.72 * (1 - u * u)); put(p.x - 8 * u, p.y - 30 * Math.sin(u * Math.PI), p.r - 300 * u);
+      });
+      put(B.x - 6, 288, -110); puff(svg, B.x, 286);
+    }
+  }
+  return { play };
+}
+
+/* =============================================================== SCENE 5: boss */
+const CAMPS = [{ x: 60, y: 290 }, { x: 215, y: 206 }, { x: 380, y: 130 }, { x: 540, y: 46 }];
+function sceneBoss(box) {
+  const svg = newStage(box, 'A mountain with a route through three camps to the summit');
+  el('polygon', { points: '20,290 ' + CAMPS[3].x + ',' + CAMPS[3].y + ' 626,290', fill: '#cfe0cf', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
+  el('polygon', { points: CAMPS[3].x + ',' + CAMPS[3].y + ' ' + (CAMPS[3].x + 22) + ',' + (CAMPS[3].y + 40) + ' ' + (CAMPS[3].x - 6) + ',' + (CAMPS[3].y + 34) + ' ' + (CAMPS[3].x - 24) + ',' + (CAMPS[3].y + 46), fill: '#fff', stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+  el('polyline', { points: CAMPS.map(c => c.x + ',' + c.y).join(' '), fill: 'none', stroke: TERRA, 'stroke-width': 3, 'stroke-dasharray': '8 7', 'stroke-linecap': 'round' }, svg);
+  const labels = ['Base camp', 'Camp 1', 'Camp 2', 'Summit'];
+  const flags = CAMPS.map((c, i) => {
+    el('line', { x1: c.x, y1: c.y, x2: c.x, y2: c.y - 34, stroke: INK, 'stroke-width': 2.5 }, svg);
+    const f = el('path', { d: 'M' + c.x + ' ' + (c.y - 34) + ' l24 7 l-24 7 z', fill: i === 0 ? SAGE : '#cbbfab', stroke: INK, 'stroke-width': 1.6 }, svg);
+    const t = el('text', { x: c.x + (i === 3 ? -4 : 4), y: c.y + 20, 'text-anchor': i === 3 ? 'end' : 'start', 'font-size': 15, 'font-family': 'Caveat, cursive', 'font-weight': 700, fill: INK }, svg);
+    t.textContent = labels[i];
+    return f;
+  });
+  const rope = el('line', { stroke: MUST, 'stroke-width': 3, 'stroke-dasharray': '3 4', opacity: 0 }, svg);
+  const fig = makeFigure(svg, { pack: TERRA, hat: MUST });
+  let idx = 0;
+  const posAt = (i, u) => lerp(CAMPS[i], CAMPS[i + 1], u);
+  const put = (p, lean) => fig.set({ x: p.x, y: p.y - 3, rot: lean === undefined ? -8 : lean });
+  fig.set({ x: CAMPS[0].x - 22, y: CAMPS[0].y - 3 });
+  async function play(step, ok, final) {
+    const a = CAMPS[step], b = CAMPS[step + 1];
+    if (step === 0) await tween(500, u => { fig.set({ x: a.x - 22 + 22 * u, y: a.y - 3 }); fig.walk(u * 10); });
+    if (ok) {
+      await tween(1500, u => { put(posAt(step, u), -14); fig.walk(u * 26); }, easeIO);
+      flags[step + 1].setAttribute('fill', SAGE);
+      burst(svg, b.x, b.y - 40, 7);
+      if (step === 2) { bubble(svg, b.x - 10, b.y - 70, final ? 'Summit! Perfect climb' : 'Summit reached!', 'good'); }
+      fig.set({ ll: 0, lr: 0, al: 170, ar: 170 });
+    } else {
+      await tween(950, u => { put(posAt(step, .45 * u), -14); fig.walk(u * 20); }, easeIn);
+      bubble(svg, fig.s.x, fig.s.y - 80, 'Slipped!', 'bad');
+      await tween(800, u => { put(posAt(step, .45 * (1 - u)), -26); fig.walk(u * 40, 44); if (!REDUCED && Math.random() < .2) puff(svg, fig.s.x, fig.s.y); }, easeIn);
+      rope.setAttribute('x1', a.x); rope.setAttribute('y1', a.y - 20); rope.setAttribute('x2', b.x); rope.setAttribute('y2', b.y - 20); rope.setAttribute('opacity', 1);
+      await tween(900, u => { put(posAt(step, u), -14); fig.walk(u * 8); }, easeIO);
+      flags[step + 1].setAttribute('fill', '#b0a58f');
+      rope.setAttribute('opacity', 0);
+      fig.set({ ll: 0, lr: 0, al: 20, ar: 20 });
+    }
+    idx = step + 1;
+  }
+  function jump(i, ok) {
+    const b = CAMPS[i + 1];
+    flags[i + 1].setAttribute('fill', ok ? SAGE : '#b0a58f');
+    put(b, -14); fig.set({ ll: 0, lr: 0, al: ok ? 170 : 20, ar: ok ? 170 : 20 });
+    idx = i + 1;
+  }
+  return { play, jump };
+}
+
+/* ================================================================ triangle drawing */
+function triSVG(q, showNames) {
+  const t = q.tri, k = Math.min(150 / t.A, 98 / t.O), x0 = 58, y0 = 128;
+  const P0 = { x: x0, y: y0 }, P1 = { x: x0 + t.A * k, y: y0 }, P2 = { x: P1.x, y: y0 - t.O * k };
+  const sh = t.show;
+  const lab = (x, y, txt, anchor, unk) => txt == null ? '' : '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="' + (unk ? 22 : 16) + '" font-weight="' + (unk ? 800 : 600) + '" font-family="STIX Two Text, Georgia, serif" fill="' + (unk ? TERRA : INK) + '">' + esc(txt) + '</text>';
+  const name = (x, y, txt, anchor) => showNames ? '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="13" font-family="Caveat, cursive" font-weight="700" fill="' + SAGE + '">' + txt + '</text>' : '';
+  const mx = (P0.x + P1.x) / 2, my = (P1.y + P2.y) / 2;
+  const hx = (P0.x + P2.x) / 2 - 8, hy = (P0.y + P2.y) / 2 - 8;
+  let s = '<svg viewBox="0 0 260 170" role="img" aria-label="Right-angled triangle">';
+  s += '<polygon points="' + P0.x + ',' + P0.y + ' ' + P1.x + ',' + P1.y + ' ' + P2.x + ',' + P2.y + '" fill="' + NOTE_Y + '" fill-opacity=".45" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>';
+  s += '<path d="M' + (P1.x - 11) + ' ' + P1.y + ' v-11 h11" fill="none" stroke="' + INK + '" stroke-width="2"/>';
+  if (sh.theta != null) {
+    s += '<path d="M' + (P0.x + 30) + ' ' + P0.y + ' A30 30 0 0 0 ' + (P0.x + 30 * Math.cos(Math.atan2(P0.y - P2.y, P2.x - P0.x))) + ' ' + (P0.y - 30 * Math.sin(Math.atan2(P0.y - P2.y, P2.x - P0.x))) + '" fill="none" stroke="' + TERRA + '" stroke-width="2"/>';
+    s += lab(P0.x - 6, P0.y - 8, sh.theta, 'end', sh.theta === '?');
+  }
+  s += lab(mx, P0.y + 22, sh.A, 'middle', sh.A === '?') + name(mx, P0.y + 38, 'adjacent', 'middle');
+  s += lab(P1.x + 8, my + 5, sh.O, 'start', sh.O === '?') + name(P1.x + 8, my + 21, 'opposite', 'start');
+  s += lab(hx, hy, sh.H, 'end', sh.H === '?') + name(hx, hy + 15, 'hypotenuse', 'end');
+  return s + '</svg>';
+}
+
+/* ============================================================== question makers */
+const FN_SIDES = { sin: ['opposite', 'hypotenuse'], cos: ['adjacent', 'hypotenuse'], tan: ['opposite', 'adjacent'] };
+const m = x => fmt(x) + ' m';
+function genPyth(mode) {
+  let b, h, L;
+  if (Math.random() < .3) {
+    const t = pick([[1.5, 2, 2.5], [3, 4, 5], [2.5, 6, 6.5], [4, 7.5, 8.5], [3, 4, 5]]);
+    b = t[0]; h = t[1]; L = t[2];
+  } else {
+    b = r1(rnd(1.2, 4.8)); h = r1(rnd(3.2, 8.5)); L = r1(Math.hypot(h, b));
+  }
+  let ans, text, W = [], unk;
+  const T = { L, b, h };
+  if (mode === 'hyp') {
+    ans = Math.hypot(h, b); T.L = ans; unk = 'H';
+    text = 'A ladder must just reach a ledge <b>' + m(h) + '</b> up a wall. Its foot is placed <b>' + m(b) + '</b> from the wall. How long must the ladder be, correct to 1 decimal place?';
+    W = ['c² = a² + b²', 'c² = ' + fmt(h) + '² + ' + fmt(b) + '² = ' + fmt(h * h, 2) + ' + ' + fmt(b * b, 2) + ' = ' + fmt(h * h + b * b, 2), 'c = √' + fmt(h * h + b * b, 2) + ' = ' + m(ans)];
+  } else if (mode === 'legb') {
+    ans = Math.sqrt(L * L - h * h); T.b = ans; unk = 'A';
+    text = 'A <b>' + m(L) + '</b> ladder has to reach a ledge <b>' + m(h) + '</b> up a wall. How far from the wall should its foot be placed, correct to 1 decimal place?';
+    W = ['a² + b² = c², so b² = c² − a²', 'b² = ' + fmt(L) + '² − ' + fmt(h) + '² = ' + fmt(L * L, 2) + ' − ' + fmt(h * h, 2) + ' = ' + fmt(L * L - h * h, 2), 'b = √' + fmt(L * L - h * h, 2) + ' = ' + m(ans)];
+  } else {
+    ans = Math.sqrt(L * L - b * b); T.h = ans; unk = 'O';
+    text = 'A <b>' + m(L) + '</b> ladder is placed with its foot <b>' + m(b) + '</b> from the wall. How high up the wall does the top of the ladder reach, correct to 1 decimal place? (A ledge will be fixed at your answer.)';
+    W = ['a² = c² − b²', 'a² = ' + fmt(L) + '² − ' + fmt(b) + '² = ' + fmt(L * L, 2) + ' − ' + fmt(b * b, 2) + ' = ' + fmt(L * L - b * b, 2), 'a = √' + fmt(L * L - b * b, 2) + ' = ' + m(ans)];
+  }
+  return {
+    type: 'pyth', mode, key: 'pyth', fn: null, text, exact: ans, tol: .06, unit: 'm', T, working: W,
+    tri: { O: T.h, A: T.b, H: T.L, show: { O: unk === 'O' ? '?' : m(T.h), A: unk === 'A' ? '?' : m(T.b), H: unk === 'H' ? '?' : m(T.L), theta: null } },
+    hint: 'Draw the right-angled triangle. The <b>hypotenuse</b> is the longest side, opposite the right angle: it is the ladder. <b>Finding the hypotenuse? Add the squares. Finding a shorter side? Subtract.</b>'
+  };
+}
+const GIVEN_RATIO = {
+  'num-sin': () => { const th = ri(20, 66), H = r1(rnd(8, 26)); return { th, H, A: H * Math.cos(rad(th)), O: H * Math.sin(rad(th)), ex: H * Math.sin(rad(th)) }; },
+  'num-cos': () => { const th = ri(20, 66), H = r1(rnd(8, 26)); return { th, H, A: H * Math.cos(rad(th)), O: H * Math.sin(rad(th)), ex: H * Math.cos(rad(th)) }; },
+  'num-tan': () => { const th = ri(20, 60), A = r1(rnd(5, 16)); return { th, A, O: A * Math.tan(rad(th)), H: A / Math.cos(rad(th)), ex: A * Math.tan(rad(th)) }; },
+  'den-sin': () => { const th = ri(20, 66), O = r1(rnd(3, 15)); return { th, O, H: O / Math.sin(rad(th)), A: O / Math.tan(rad(th)), ex: O / Math.sin(rad(th)) }; },
+  'den-cos': () => { const th = ri(20, 60), A = r1(rnd(5, 16)); return { th, A, H: A / Math.cos(rad(th)), O: A * Math.tan(rad(th)), ex: A / Math.cos(rad(th)) }; },
+  'den-tan': () => { const th = ri(22, 64), O = r1(rnd(3, 14)); return { th, O, A: O / Math.tan(rad(th)), H: O / Math.sin(rad(th)), ex: O / Math.tan(rad(th)) }; }
+};
+function genRatio(key) {
+  const g = GIVEN_RATIO[key](), cat = key.slice(0, 3), fn = key.slice(4), th = g.th;
+  const T = { O: g.O, A: g.A, H: g.H, theta: th };
+  const unk = { 'num-sin': 'O', 'num-cos': 'A', 'num-tan': 'O', 'den-sin': 'H', 'den-cos': 'H', 'den-tan': 'A' }[key];
+  const gv = { 'num-sin': g.H, 'num-cos': g.H, 'num-tan': g.A, 'den-sin': g.O, 'den-cos': g.A, 'den-tan': g.O }[key];
+  const T2 = { 'O': 'opposite', 'A': 'adjacent', 'H': 'hypotenuse' };
+  const showSide = k => (k === unk ? '?' : (k === { 'num-sin': 'H', 'num-cos': 'H', 'num-tan': 'A', 'den-sin': 'O', 'den-cos': 'A', 'den-tan': 'O' }[key] ? m(gv) : null));
+  const text = {
+    'num-sin': 'A boardwalk <b>' + m(g.H) + '</b> long climbs at the safe angle of <b>' + th + '°</b> to the horizontal, up to a hut. How high does it rise, correct to 1 decimal place?',
+    'num-cos': 'A boardwalk <b>' + m(g.H) + '</b> long climbs at the safe angle of <b>' + th + '°</b> to the horizontal. How far along the ground does it stretch, correct to 1 decimal place?',
+    'num-tan': 'A boardwalk stretches <b>' + m(g.A) + '</b> along the ground and climbs at the safe angle of <b>' + th + '°</b>. How high does it rise to reach the hut, correct to 1 decimal place?',
+    'den-sin': 'A cable car climbs <b>' + m(g.O) + '</b> up the mountain along a cable at <b>' + th + '°</b> to the horizontal. How long is the cable, correct to 1 decimal place?',
+    'den-cos': 'A cable runs <b>' + m(g.A) + '</b> along the ground, at <b>' + th + '°</b> to the horizontal, to the top station. How long is the cable, correct to 1 decimal place?',
+    'den-tan': 'The top station is <b>' + m(g.O) + '</b> above the ground and the cable climbs at <b>' + th + '°</b>. How far along the ground from the tower must the base station be, correct to 1 decimal place?'
+  }[key];
+  const fnS = fn === 'sin' ? ['sin', 'opposite', 'hypotenuse'] : fn === 'cos' ? ['cos', 'adjacent', 'hypotenuse'] : ['tan', 'opposite', 'adjacent'];
+  const top = { sin: 'O', cos: 'A', tan: 'O' }[fn], bot = { sin: 'H', cos: 'H', tan: 'A' }[fn];
+  const val = k => k === unk ? 'x' : fmt({ O: g.O, A: g.A, H: g.H }[k]);
+  const W = [fn + ' θ = ' + fnS[1] + ' ÷ ' + fnS[2], fn + ' ' + th + '° = ' + val(top) + ' ÷ ' + val(bot),
+    cat === 'num' ? 'x = ' + fmt(gv) + ' × ' + fn + ' ' + th + '°' : 'x = ' + fmt(gv) + ' ÷ ' + fn + ' ' + th + '°', 'x = ' + m(g.ex)];
+  return {
+    type: 'ratio', key, cat, fn, text, exact: g.ex, tol: .06, unit: 'm', T, working: W, sides: FN_SIDES[fn], showTheta: th + '°',
+    tri: { O: g.O, A: g.A, H: g.H, show: { O: showSide('O'), A: showSide('A'), H: showSide('H'), theta: th + '°' } },
+    hint: 'Label the sides from the angle <b>θ</b>: <b>opposite</b> is across from it, <b>adjacent</b> is next to it, <b>hypotenuse</b> is across from the right angle. ' + (cat === 'num' ? 'Here the unknown is on the <b>top</b> of the ratio, so multiply: x = given × ratio.' : 'Here the unknown is on the <b>bottom</b> of the ratio, so divide: x = given ÷ ratio.') + ' <span class="script">SOH CAH TOA</span>'
+  };
+}
+function genAngle(fn) {
+  let O, A, H;
+  for (;;) {
+    if (fn === 'tan') { O = ri(3, 14); A = ri(3, 14); H = Math.hypot(O, A); if (O !== A && O / A > .27 && O / A < 3.7) break; }
+    else { H = ri(6, 20); const x = ri(2, H - 1); if (x / H < .3 || x / H > .95) continue; if (fn === 'sin') { O = x; A = Math.sqrt(H * H - O * O); } else { A = x; O = Math.sqrt(H * H - A * A); } break; }
+  }
+  const ex = fn === 'tan' ? deg(Math.atan(O / A)) : fn === 'sin' ? deg(Math.asin(O / H)) : deg(Math.acos(A / H));
+  const text = fn === 'tan' ? 'A skate ramp rises <b>' + m(O) + '</b> over a horizontal distance of <b>' + m(A) + '</b>. Find the angle the ramp makes with the ground, correct to 1 decimal place.'
+    : fn === 'sin' ? 'A skate ramp has a sloping surface <b>' + m(H) + '</b> long and rises <b>' + m(O) + '</b>. Find the angle the ramp makes with the ground, correct to 1 decimal place.'
+    : 'A skate ramp has a sloping surface <b>' + m(H) + '</b> long and covers a horizontal distance of <b>' + m(A) + '</b>. Find the angle the ramp makes with the ground, correct to 1 decimal place.';
+  const a = fn === 'tan' ? ['opposite', 'adjacent', O, A] : fn === 'sin' ? ['opposite', 'hypotenuse', O, H] : ['adjacent', 'hypotenuse', A, H];
+  const W = [fn + ' θ = ' + a[0] + ' ÷ ' + a[1], fn + ' θ = ' + fmt(a[2], a[2] % 1 ? 2 : 0) + ' ÷ ' + fmt(a[3], a[3] % 1 ? 2 : 0) + ' = ' + fmt(a[2] / a[3], 4), 'θ = ' + fn + '⁻¹(' + fmt(a[2] / a[3], 4) + ') = ' + fmt(ex) + '°'];
+  const nm = fn === 'tan' ? [m(O), m(A), null] : fn === 'sin' ? [m(O), null, m(H)] : [null, m(A), m(H)];
+  return {
+    type: 'angle', key: 'ang-' + fn, cat: 'ang', fn, text, exact: ex, tol: .1, unit: '°', T: { O, A, H, theta: ex }, working: W, sides: FN_SIDES[fn],
+    tri: { O, A, H, show: { O: nm[0], A: nm[1], H: nm[2], theta: '?' } },
+    hint: 'Label the sides from the angle θ you want. Pick the ratio that uses the two sides you know, then use the <b>inverse</b> button on your calculator (sin⁻¹, cos⁻¹ or tan⁻¹). Check your calculator is in <b>degrees</b>. <span class="script">SOH CAH TOA</span>'
+  };
+}
+
+/* boss puzzles: three linked triangles. Each step carries forward the CORRECT value of the last. */
+function genBoss() {
+  return Math.random() < .5 ? bossRidge() : bossMast();
+}
+function stepPyth(text, hyp, leg, ans, tri, W) {
+  return { type: 'pyth', key: 'pyth', fn: null, text, exact: ans, tol: .06, unit: 'm', working: W, tri, hint: 'Draw the triangle. <b>Hypotenuse? Add the squares. Shorter side? Subtract.</b>' };
+}
+function bossRidge() {
+  const a = r1(rnd(6, 14)), r = r1(rnd(3, 8)), p = r1(Math.hypot(a, r));
+  const run = Math.sqrt(p * p - r * r), a1 = r1(run), th = ri(20, 48);
+  const x2 = a1 * Math.tan(rad(th)), x2r = r1(x2), R = r1(r + x2r), D = r1(2 * a1), ex3 = deg(Math.atan(R / D));
+  const s1 = stepPyth('<b>Base camp to Camp 1.</b> The path is <b>' + m(p) + '</b> long and climbs <b>' + m(r) + '</b>. Find the horizontal distance it covers.', p, r, run,
+    { O: r, A: run, H: p, show: { O: m(r), A: '?', H: m(p), theta: null } },
+    ['a² = c² − b²', 'a² = ' + fmt(p) + '² − ' + fmt(r) + '² = ' + fmt(p * p - r * r, 2), 'a = ' + m(run)]);
+  const s2 = { type: 'ratio', key: 'num-tan', cat: 'num', fn: 'tan', exact: x2, tol: .06, unit: 'm', sides: FN_SIDES.tan,
+    text: '<b>Camp 1 to Camp 2.</b> The next stretch covers the same horizontal distance, <b>' + m(a1) + '</b>, at <b>' + th + '°</b> to the horizontal. How much higher does it climb?',
+    tri: { O: x2, A: a1, H: a1 / Math.cos(rad(th)), show: { O: '?', A: m(a1), H: null, theta: th + '°' } },
+    working: ['tan θ = opposite ÷ adjacent', 'tan ' + th + '° = x ÷ ' + fmt(a1), 'x = ' + fmt(a1) + ' × tan ' + th + '° = ' + m(x2)],
+    hint: 'Opposite and adjacent are involved: <b>tan</b>. The unknown is on top, so multiply. <span class="script">TOA</span>' };
+  const s3 = { type: 'angle', key: 'ang-tan', cat: 'ang', fn: 'tan', exact: ex3, tol: .1, unit: '°', sides: FN_SIDES.tan,
+    text: '<b>The summit line.</b> A straight cable from base camp to the summit would rise <b>' + m(R) + '</b> (' + fmt(r) + ' + ' + fmt(x2r) + ') over a horizontal distance of <b>' + m(D) + '</b> (2 × ' + fmt(a1) + '). What angle does it make with the ground?',
+    tri: { O: R, A: D, H: Math.hypot(R, D), show: { O: m(R), A: m(D), H: null, theta: '?' } },
+    working: ['tan θ = ' + fmt(R) + ' ÷ ' + fmt(D) + ' = ' + fmt(R / D, 4), 'θ = tan⁻¹(' + fmt(R / D, 4) + ') = ' + fmt(ex3) + '°'],
+    hint: 'You know the opposite and adjacent sides, so use <b>tan</b> and then the inverse tan⁻¹.' };
+  return { title: 'The Ridge', story: 'A route climbs from base camp to the summit in three stages. Work out each one in order.', steps: [s1, s2, s3] };
+}
+function bossMast() {
+  const H = r1(rnd(14, 26)), th = ri(24, 50);
+  const d = H / Math.tan(rad(th)), dr = r1(d), s = Math.hypot(H, dr), k = Math.round(dr * .4), d2 = r1(dr - k), ex3 = deg(Math.atan(H / d2));
+  const s1 = { type: 'ratio', key: 'den-tan', cat: 'den', fn: 'tan', exact: d, tol: .06, unit: 'm', sides: FN_SIDES.tan,
+    text: '<b>Spotting the mast.</b> A radio mast on the summit is <b>' + m(H) + '</b> tall. From base camp the angle of elevation of its top is <b>' + th + '°</b>. How far is base camp from the foot of the mast?',
+    tri: { O: H, A: d, H: Math.hypot(H, d), show: { O: m(H), A: '?', H: null, theta: th + '°' } },
+    working: ['tan θ = opposite ÷ adjacent', 'tan ' + th + '° = ' + fmt(H) + ' ÷ x', 'x = ' + fmt(H) + ' ÷ tan ' + th + '° = ' + m(d)],
+    hint: 'Opposite and adjacent are involved: <b>tan</b>. The unknown is on the <b>bottom</b>, so divide.' };
+  const s2 = stepPyth('<b>The signal line.</b> Base camp is <b>' + m(dr) + '</b> from the foot of the mast, which is <b>' + m(H) + '</b> tall. Find the direct distance from base camp to the top of the mast.', 0, 0, s,
+    { O: H, A: dr, H: s, show: { O: m(H), A: m(dr), H: '?', theta: null } },
+    ['c² = ' + fmt(H) + '² + ' + fmt(dr) + '² = ' + fmt(H * H + dr * dr, 2), 'c = ' + m(s)]);
+  const s3 = { type: 'angle', key: 'ang-tan', cat: 'ang', fn: 'tan', exact: ex3, tol: .1, unit: '°', sides: FN_SIDES.tan,
+    text: '<b>Closing in.</b> The hiker walks <b>' + m(k) + '</b> closer along the ground, so is now <b>' + m(d2) + '</b> from the foot of the mast (' + fmt(dr) + ' − ' + fmt(k) + '). What is the angle of elevation of the top of the mast now?',
+    tri: { O: H, A: d2, H: Math.hypot(H, d2), show: { O: m(H), A: m(d2), H: null, theta: '?' } },
+    working: ['tan θ = ' + fmt(H) + ' ÷ ' + fmt(d2) + ' = ' + fmt(H / d2, 4), 'θ = tan⁻¹(' + fmt(H / d2, 4) + ') = ' + fmt(ex3) + '°'],
+    hint: 'Opposite = mast height, adjacent = new distance. Use <b>tan</b>, then tan⁻¹.' };
+  return { title: 'The Radio Mast', story: 'Climb to the summit by solving three linked triangles. Each stage uses the answer from the one before.', steps: [s1, s2, s3] };
+}
+
+/* ================================================================== levels */
+const LEVELS = [
+  { id: 'l1', n: 1, c: 'var(--l1)', name: 'Ladder Lane', sub: 'Pythagoras', blurb: 'Find the missing side of a right-angled triangle. Will the ladder reach the ledge?', scene: sceneLadder, make: () => shuffle(['hyp', 'legb', 'legh', 'hyp', 'legb', 'legh']).map(genPyth) },
+  { id: 'l2', n: 2, c: 'var(--l2)', name: 'Boardwalk to the Hut', sub: 'Sin, cos, tan: unknown on top', blurb: 'Build a boardwalk at the safe angle. Multiply to find the missing side.', scene: sceneWalk, make: () => shuffle(['num-sin', 'num-cos', 'num-tan', 'num-sin', 'num-cos', 'num-tan']).map(genRatio) },
+  { id: 'l3', n: 3, c: 'var(--l3)', name: 'Cable Car Crew', sub: 'Sin, cos, tan: unknown on the bottom', blurb: 'Get the cable length or distance right. Divide to find the missing side.', scene: sceneCable, make: () => shuffle(['den-sin', 'den-cos', 'den-tan', 'den-sin', 'den-cos', 'den-tan']).map(genRatio) },
+  { id: 'l4', n: 4, c: 'var(--l4)', name: 'Skate Park', sub: 'Finding angles', blurb: 'Use the inverse ratios to find the angle of the ramp.', scene: sceneRamp, make: () => shuffle(['tan', 'sin', 'cos', 'tan', 'sin', 'cos']).map(genAngle) }
+];
+const BOSS = { id: 'l5', n: 5, c: 'var(--l5)', name: 'The Summit Challenge', sub: 'Boss level: linked triangles', blurb: 'Two mountains, three linked triangles each. Use everything you know.' };
+
+/* ====================================================================== state */
+const RANKS = [[0, 'Valley Wanderer'], [50, 'Footpath Rambler'], [120, 'Hill Walker'], [200, 'Ridge Runner'], [280, 'Summit Seeker'], [360, 'Mountain Guide']];
+const KEY = 'trigTrek.v1';
+let save = { best: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.best) save = s; } catch (e) { /* private mode: play without saving */ }
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } };
+const totalPts = () => Object.keys(save.best).reduce((a, k) => a + (save.best[k].pts || 0), 0);
+function rankOf(p) { let i = 0; RANKS.forEach((r, k) => { if (p >= r[0]) i = k; }); return { i, name: RANKS[i][1], next: RANKS[i + 1] || null, base: RANKS[i][0] }; }
+const starStr = n => '<span class="stars" aria-label="' + n + ' of 3 stars">' + [1, 2, 3].map(i => i <= n ? '★' : '<span class="off">★</span>').join('') + '</span>';
+
+const app = $('#app');
+function shell(inner) {
+  app.innerHTML = '';
+  const hd = html('header', { class: 'top' }, '');
+  const brand = html('button', { class: 'brand', type: 'button', 'aria-label': 'Trig Trek home' },
+    '<svg viewBox="0 0 30 24" aria-hidden="true"><polygon points="2,22 28,22 28,3" fill="' + NOTE_Y + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 22 A10 10 0 0 0 10.2 17" fill="none" stroke="' + TERRA + '" stroke-width="2"/></svg>Trig Trek');
+  brand.onclick = home;
+  const nav = html('div', { class: 'nav' }, '');
+  const r = rankOf(totalPts());
+  nav.appendChild(html('span', { class: 'muted', style: 'font-weight:700' }, r.name + ' · ' + totalPts() + ' pts'));
+  const lab = html('button', { class: 'btn', type: 'button' }, 'Slider Lab'); lab.onclick = openLab; nav.appendChild(lab);
+  const bd = html('button', { class: 'btn', type: 'button' }, 'Leaderboards'); bd.onclick = () => openBoards(); nav.appendChild(bd);
+  const hm = html('button', { class: 'btn', type: 'button' }, 'All levels'); hm.onclick = home; nav.appendChild(hm);
+  hd.appendChild(brand); hd.appendChild(nav); app.appendChild(hd);
+  const main = html('main', {}, ''); main.style.cssText = 'display:flex;flex-direction:column;gap:18px'; app.appendChild(main);
+  inner(main);
+  fxEnter(main);
+  window.scrollTo(0, 0);
+}
+
+/* ======================================================================= home */
+function home() {
+  cancelAnim();
+  shell(main => {
+    const tp = totalPts(), r = rankOf(tp);
+    const pct = r.next ? Math.round((tp - r.base) / (r.next[0] - r.base) * 100) : 100;
+    const hero = html('section', { class: 'hero' }, '');
+    hero.appendChild(html('div', { class: 'sheet' },
+      '<span class="script">Junior Cycle trigonometry</span> <span class="tagyr">JC HL</span><h1>Trig Trek</h1><p class="lead">Climb the mountain by getting the maths right. Wrong answers mean slides, falls and wobbly cable cars. Right ones get you to the summit.</p><p style="margin-top:12px"><span class="soh"><span>SOH</span><span>CAH</span><span>TOA</span></span></p>'));
+    hero.appendChild(html('div', { class: 'panel rank' },
+      '<span class="muted" style="font-weight:700;letter-spacing:.08em;font-size:13px;text-transform:uppercase">Your rank</span><div class="name">' + r.name + '</div><div class="bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div><div class="muted">' + tp + ' points' + (r.next ? ' · ' + (r.next[0] - tp) + ' to go for ' + r.next[1] : ' · top rank reached') + '</div>'));
+    main.appendChild(hero);
+    const grid = html('section', { class: 'levels' }, '');
+    LEVELS.concat([BOSS]).forEach(L => {
+      const b = save.best[L.id] || { pts: 0, stars: 0 };
+      const c = html('button', { class: 'lvl', type: 'button', style: '--c:' + L.c }, '<span class="num">Level ' + L.n + '</span><h3>' + L.name + '</h3><span style="font-weight:700;font-size:14px">' + L.sub + '</span><p class="muted" style="font-size:15px">' + L.blurb + '</p><div class="meta"><span>' + (b.pts ? 'Best: ' + b.pts + ' pts' : 'Not played yet') + '</span>' + starStr(b.stars) + '</div>');
+      c.onclick = () => L === BOSS ? startBoss() : startLevel(L);
+      grid.appendChild(c);
+    });
+    const lab = html('button', { class: 'lvl', type: 'button', style: '--c:var(--l6)' }, '<span class="num">Explore</span><h3>Slider Lab</h3><span style="font-weight:700;font-size:14px">Change the sides, watch the ratios</span><p class="muted" style="font-size:15px">Drag the opposite and adjacent sliders and see sin, cos and tan change.</p><div class="meta"><span>No score, just play</span></div>');
+    lab.onclick = openLab; grid.appendChild(lab);
+    main.appendChild(grid);
+    main.appendChild(html('p', { class: 'muted', style: 'font-size:14px' }, 'Your points and stars are saved in this browser. Your rank counts your best score on each level.'));
+  });
+}
+
+/* ============================================================== play: levels */
+let S = null;
+function startLevel(L) {
+  cancelAnim();
+  S = { L, qs: L.make(), i: 0, pts: 0, correct: 0, streak: 0, lb: 0, first: 0 };
+  showQ();
+}
+function showQ() {
+  cancelAnim();
+  const q = S.qs[S.i], L = S.L;
+  q.picked = q.fn === null; q.pickWrong = 0; q.hintUsed = false; q.done = false; q.attempts = 0; q.t0 = performance.now();
+  shell(main => {
+    main.appendChild(html('div', { class: 'playbar' }, '<strong style="font-family:var(--display);font-size:19px">Level ' + L.n + ': ' + L.name + '</strong><div class="grow"><div class="progress"><i style="width:' + (S.i / S.qs.length * 100) + '%"></i></div></div><span class="score">' + S.pts + ' pts</span>'));
+    const stage = html('div', { class: 'stage', id: 'stage' }, ''); main.appendChild(stage);
+    const card = html('section', { class: 'qcard' }, '');
+    card.innerHTML = '<div class="label"><span>Question ' + (S.i + 1) + ' of ' + S.qs.length + '</span><span class="soh" style="font-size:18px"><span>SOH</span><span>CAH</span><span>TOA</span></span></div>' +
+      '<div class="qrow"><div class="qtext">' + q.text + '</div><div class="tri" id="tri"></div></div><div id="ask"></div><div id="fb" aria-live="polite"></div>';
+    main.appendChild(card);
+    $('#tri').innerHTML = triSVG(q, false);
+    q.scene = L.scene(stage, q);
+    drawAsk(q, () => finish(q), L.name);
+  });
+}
+function drawAsk(q, onDone) {
+  const ask = $('#ask'); ask.innerHTML = '';
+  const hintRow = html('div', { class: 'row' }, '');
+  const hb = html('button', { class: 'btn', type: 'button' }, 'Hint (costs 4 points)');
+  hb.onclick = () => { if (q.done) return; q.hintUsed = true; $('#tri').innerHTML = triSVG(q, true); let c = $('#clue'); if (!c) { c = html('div', { class: 'clue', id: 'clue' }, ''); ask.appendChild(c); } c.innerHTML = '<b>Hint:</b> ' + q.hint; hb.disabled = true; };
+  if (q.fn && !q.picked) {
+    ask.appendChild(html('div', { class: 'step' }, 'Step 1: which ratio will you use?'));
+    const row = html('div', { class: 'fnrow', style: 'margin-top:8px' }, '');
+    ['sin', 'cos', 'tan'].forEach(f => {
+      const b = html('button', { class: 'fn', type: 'button' }, f + ' θ');
+      b.onclick = () => {
+        if (f === q.fn) { q.picked = true; drawAsk(q, onDone); const i = $('#ans'); if (i) i.focus(); }
+        else {
+          q.pickWrong++; b.classList.add('no'); b.disabled = true;
+          let c = $('#clue'); if (!c) { c = html('div', { class: 'clue', id: 'clue', style: 'margin-top:10px' }, ''); ask.appendChild(c); }
+          c.innerHTML = '<b>Not that one (-2 points).</b> Label the sides from the angle. The question uses the <b>' + q.sides[0] + '</b> and the <b>' + q.sides[1] + '</b>. Which ratio links those two?';
+        }
+      };
+      row.appendChild(b);
+    });
+    ask.appendChild(row);
+    const hr = html('div', { class: 'row', style: 'margin-top:10px' }, ''); hr.appendChild(hb); ask.appendChild(hr);
+    return;
+  }
+  if (q.fn) ask.appendChild(html('div', { class: 'step' }, 'Step 1 done: ' + q.fn + ' θ ✓'));
+  ask.appendChild(html('div', { class: 'step', style: 'margin-top:6px' }, q.fn ? 'Step 2: work it out' : 'Work it out'));
+  const row = html('div', { class: 'inputrow', style: 'margin-top:8px' }, '');
+  const inp = html('input', { id: 'ans', type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': 'Your answer', placeholder: 'e.g. 12.3' }, '');
+  const go = html('button', { class: 'btn primary big', type: 'button' }, 'Check');
+  row.appendChild(inp); row.appendChild(html('span', { class: 'unit' }, q.unit === 'm' ? 'm' : '°')); row.appendChild(go); row.appendChild(hb);
+  ask.appendChild(row);
+  const err = html('div', { class: 'muted', id: 'err', style: 'font-size:14px;min-height:20px' }, ''); ask.appendChild(err);
+  if (q.hintUsed) { const c = html('div', { class: 'clue', id: 'clue' }, '<b>Hint:</b> ' + q.hint); ask.appendChild(c); hb.disabled = true; }
+  const submit = () => {
+    if (q.done) return;
+    const v = parseFloat(String(inp.value).replace(',', '.').trim());
+    if (!isFinite(v)) { err.textContent = 'Type a number first.'; return; }
+    q.done = true; q.val = v; inp.disabled = true; go.disabled = true; hb.disabled = true;
+    onDone();
+  };
+  go.onclick = submit; inp.onkeydown = e => { if (e.key === 'Enter') submit(); };
+}
+function describe(q) {
+  /* a plain-words line saying what the student's answer actually built */
+  const v = q.val;
+  if (q.type === 'pyth') {
+    const T = q.T;
+    if (q.mode === 'hyp') return 'Your ladder is ' + fmt(v) + ' m long, so its top reaches ' + fmt(Math.sqrt(Math.max(v * v - T.b * T.b, 0))) + ' m. The ledge is at ' + fmt(T.h) + ' m.';
+    if (q.mode === 'legb') return 'With the foot ' + fmt(v) + ' m from the wall, the top of the ' + fmt(T.L) + ' m ladder reaches ' + fmt(Math.sqrt(Math.max(T.L * T.L - v * v, 0))) + ' m. The ledge is at ' + fmt(T.h) + ' m.';
+    return 'You put the ledge at ' + fmt(v) + ' m, but the ladder only reaches ' + fmt(T.h) + ' m up the wall.';
+  }
+  const gs = studentGeom(q, v);
+  if (q.type === 'angle') return 'You built a ramp at ' + fmt(v) + '°. The correct angle is ' + fmt(q.exact) + '°.';
+  return 'Your answer makes a slope of ' + fmt(gs.theta) + '°. The safe slope is ' + q.T.theta + '° (' + (gs.theta > q.T.theta ? 'too steep' : 'too shallow') + ').';
+}
+function award(q, right) {
+  if (!right) { S.streak = 0; return 0; }
+  S.streak++;
+  const base = 10 + Math.min(6, 2 * (S.streak - 1)) - (q.hintUsed ? 4 : 0) - 2 * q.pickWrong - (q.attempts > 1 ? 5 : 0);
+  return Math.max(q.attempts > 1 ? 2 : 4, base);
+}
+function nextButton(fb, last, onLast, onNext) {
+  const nb = html('button', { class: 'btn primary big', type: 'button' }, last ? 'See my result' : 'Next question');
+  nb.onclick = () => { if (last) onLast(); else onNext(); };
+  fb.querySelector('.row').appendChild(nb); nb.focus({ preventScroll: true });
+}
+async function finish(q) {
+  const id = runId;
+  q.attempts++;
+  const right = Math.abs(q.val - q.exact) <= q.tol;
+  const secs = (performance.now() - q.t0) / 1000;
+  const fb = $('#fb'), last = S.i === S.qs.length - 1;
+  if (right) {
+    const pts = award(q, true);
+    S.pts += pts; S.correct++;
+    const first = q.attempts === 1;
+    S.lb += first ? 100 + speedBonus(secs) : 50;
+    if (first) S.first++;
+    const bonus = S.streak > 1 ? ' (streak bonus!)' : '';
+    fxFlash('rgb(63 110 82 / .55)');
+    if (S.streak === 3 || S.streak === 5) fxBanner(S.streak + ' in a row!');
+    q.scene.play(q.val, true);
+    fb.innerHTML = '<div class="feedback good"><div class="verdict">' + (first ? 'Correct!' : 'Got it on the second go!') + ' +' + pts + ' points' + bonus + '</div>' +
+      '<div class="solution">' + q.working.map(w => '<div>' + esc(w) + '</div>').join('') + '</div><div class="row"></div></div>';
+    nextButton(fb, last, summary, () => { S.i++; showQ(); });
+    return;
+  }
+  S.streak = 0;
+  fxFlash('rgb(169 68 42 / .45)'); fxShake($('.qcard'));
+  if (q.attempts === 1) {
+    fb.innerHTML = '<div class="feedback bad"><div class="verdict">Not quite. Watch what happens, then have another go.</div><div>' + describe(q) + '</div></div>';
+    await q.scene.play(q.val, false);
+    if (id !== runId) return;
+    q.scene = S.L.scene($('#stage'), q);
+    q.done = false;
+    drawAsk(q, () => finish(q));
+    const i = $('#ans'); if (i) i.focus({ preventScroll: true });
+    return;
+  }
+  q.scene.play(q.val, false);
+  fb.innerHTML = '<div class="feedback bad"><div class="verdict">Not this time: the answer is ' + fmt(q.exact) + (q.unit === 'm' ? ' m' : '°') + '</div><div>' + describe(q) + '</div>' +
+    '<div class="solution">' + q.working.map(w => '<div>' + esc(w) + '</div>').join('') + '</div><div class="row"></div></div>';
+  nextButton(fb, last, summary, () => { S.i++; showQ(); });
+}
+function summary() {
+  cancelAnim();
+  const L = S.L, n = S.qs.length, stars = S.correct === n ? 3 : S.correct >= n - 1 ? 2 : S.correct >= Math.ceil(n / 2) ? 1 : 0;
+  const prev = save.best[L.id] || { pts: 0, stars: 0 }, before = rankOf(totalPts());
+  save.best[L.id] = { pts: Math.max(prev.pts, S.pts), stars: Math.max(prev.stars, stars) }; persist();
+  const after = rankOf(totalPts());
+  shell(main => {
+    main.appendChild(html('section', { class: 'sheet' }, '<span class="script">' + L.name + ' complete</span><h1>' + (stars === 3 ? 'Flawless climb!' : stars ? 'Nicely climbed' : 'Keep trekking') + '</h1><p class="lead" style="margin-top:8px">' + starStr(stars) + '</p>'));
+    main.appendChild(html('section', { class: 'sumgrid' }, '<div class="tile"><div class="muted">Correct</div><div class="big">' + S.correct + ' / ' + n + '</div></div><div class="tile"><div class="muted">First time right</div><div class="big">' + S.first + ' / ' + n + '</div></div><div class="tile"><div class="muted">Trek score</div><div class="big">' + S.lb + '</div></div><div class="tile"><div class="muted">Rank</div><div class="big" style="font-size:22px">' + after.name + '</div></div>'));
+    if (after.i > before.i) main.appendChild(html('div', { class: 'feedback good' }, '<div class="verdict">New rank: ' + after.name + '!</div>'));
+    main.appendChild(boardPanel(L.id, S.lb, L.name));
+    const row = html('div', { class: 'row' }, '');
+    const again = html('button', { class: 'btn primary big', type: 'button' }, 'Play again'); again.onclick = () => (L === BOSS ? startBoss() : startLevel(L));
+    const hm = html('button', { class: 'btn big', type: 'button' }, 'All levels'); hm.onclick = home;
+    row.appendChild(again); row.appendChild(hm); main.appendChild(row);
+  });
+}
+
+/* ============================================================ leaderboards */
+const gameOf = levelId => 'trig' + levelId.slice(1);
+function podiumSVG(top) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 420 236'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Podium of the top three trekkers');
+  svg.setAttribute('class', 'podium');
+  const gy = 218;
+  const slots = [{ i: 1, x: 88, h: 84, hat: TERRA, c: '#cbbfab' }, { i: 0, x: 210, h: 106, hat: MUST, c: MUST }, { i: 2, x: 332, h: 70, hat: SAGE, c: '#b9cdbf' }];
+  el('line', { x1: 8, y1: gy, x2: 412, y2: gy, stroke: INK, 'stroke-width': 3, 'stroke-linecap': 'round' }, svg);
+  slots.forEach(s => {
+    const e = top[s.i]; if (!e) return;
+    const g = el('g', {}, svg);
+    el('rect', { x: s.x - 54, y: gy - s.h, width: 108, height: s.h, rx: 4, fill: s.c, stroke: INK, 'stroke-width': 2.5 }, g);
+    const num = el('text', { x: s.x, y: gy - s.h + 28, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, 'font-family': 'Fraunces, Georgia, serif', fill: INK }, g); num.textContent = s.i + 1;
+    if (s.h > 60) {
+      const nm = el('text', { x: s.x, y: gy - s.h + 48, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, 'font-family': 'Atkinson Hyperlegible, Segoe UI, sans-serif', fill: INK }, g);
+      nm.textContent = String(e.name).slice(0, 12);
+    }
+    if (s.h > 60) { const sc = el('text', { x: s.x, y: gy - s.h + 66, 'text-anchor': 'middle', 'font-size': 14, 'font-family': 'JetBrains Mono, monospace', fill: INK }, g); sc.textContent = e.score; }
+    const f = makeFigure(svg, { pack: s.i === 1 ? TERRA : SAGE, hat: s.hat });
+    const up = s.i === 0;
+    f.set({ x: s.x, y: gy - s.h, sc: 1.3, al: up ? 150 : 25, ar: up ? -150 : -25 });
+    if (!REDUCED) tween(900 + s.i * 150, u => f.set({ y: gy - s.h - 22 * Math.sin(u * Math.PI) * (1 - u) }), lin);
+    if (up) { const st = el('text', { x: s.x, y: gy - s.h - 96, 'text-anchor': 'middle', 'font-size': 24, fill: MUST, stroke: INK, 'stroke-width': .8 }, svg); st.textContent = '★'; }
+  });
+  return svg;
+}
+function renderBoard(host, top, myId) {
+  host.innerHTML = '';
+  if (!top.length) { host.appendChild(html('p', { class: 'muted' }, 'No scores yet. Be the first on the board!')); return; }
+  host.appendChild(podiumSVG(top));
+  const ol = html('ol', {}, '');
+  top.forEach((e, i) => {
+    const li = html('li', { class: e.id === myId ? 'me' : '' }, '<span class="pos">' + (i + 1) + '</span><span class="nm">' + esc(e.name) + '</span><span class="sc">' + esc(e.score) + '</span>');
+    ol.appendChild(li);
+  });
+  host.appendChild(ol);
+}
+function boardPanel(levelId, score, name) {
+  const game = gameOf(levelId);
+  const p = html('section', { class: 'panel board' }, '<h3>Class leaderboard: ' + esc(name) + '</h3><p class="muted" style="margin-top:4px">Your Trek score this run: <b style="color:var(--ink)">' + score + '</b>. Quick, correct answers score the most.</p>');
+  const host = html('div', { 'aria-live': 'polite' }, '');
+  if (!SCRIPT_URL) { p.appendChild(html('p', { class: 'muted', style: 'margin-top:8px' }, 'The class leaderboard is switched off in this preview.')); return p; }
+  const form = html('div', { class: 'inputrow', style: 'margin:12px 0 4px' }, '');
+  const inp = html('input', { type: 'text', maxlength: '20', autocomplete: 'off', 'aria-label': 'Your name', placeholder: 'Your name', style: 'width:200px;font-family:var(--body);font-size:18px' }, '');
+  try { inp.value = localStorage.getItem(NAME_KEY) || ''; } catch (e) { /* ignore */ }
+  const go = html('button', { class: 'btn primary', type: 'button' }, 'Add my score');
+  const msg = html('span', { class: 'muted', style: 'font-size:14px' }, '');
+  form.appendChild(inp); form.appendChild(go); form.appendChild(msg);
+  p.appendChild(form); p.appendChild(host);
+  host.appendChild(html('p', { class: 'muted' }, 'Loading the board...'));
+  lbGet(game).then(top => renderBoard(host, top, null)).catch(() => { host.innerHTML = '<p class="muted">Could not reach the leaderboard just now.</p>'; });
+  let posted = false;
+  const submit = async () => {
+    if (posted) return;
+    const nm = inp.value.trim().slice(0, 20);
+    if (!nm) { msg.textContent = 'Type a name first.'; return; }
+    try { localStorage.setItem(NAME_KEY, nm); } catch (e) { /* ignore */ }
+    go.disabled = true; msg.textContent = 'Saving...';
+    try {
+      const r = await lbPost(game, nm, score);
+      posted = true; inp.disabled = true;
+      const inTop = (r.top || []).some(e => e.id === r.id);
+      msg.textContent = inTop ? 'You made the top 5!' : 'Saved, but not in the top 5 yet. Play again and beat it!';
+      renderBoard(host, r.top || [], r.id);
+    } catch (e) { go.disabled = false; msg.textContent = 'Could not save just now. Try again.'; }
+  };
+  go.onclick = submit; inp.onkeydown = e => { if (e.key === 'Enter') submit(); };
+  return p;
+}
+function openBoards(levelId) {
+  cancelAnim();
+  const ids = LEVELS.concat([BOSS]);
+  shell(main => {
+    main.appendChild(html('section', { class: 'sheet' }, '<span class="script">Class leaderboards</span><h2>Top trekkers</h2><p class="muted" style="margin-top:4px">The top five on each level.</p>'));
+    const chips = html('div', { class: 'chips' }, '');
+    const host = html('div', { class: 'panel board', 'aria-live': 'polite' }, '');
+    const show = L => {
+      Array.prototype.forEach.call(chips.children, (c, i) => c.classList.toggle('on', ids[i] === L));
+      host.innerHTML = '<h3>Level ' + L.n + ': ' + esc(L.name) + '</h3>';
+      if (!SCRIPT_URL) { host.appendChild(html('p', { class: 'muted' }, 'The class leaderboard is switched off in this preview.')); return; }
+      const body = html('div', {}, '<p class="muted">Loading...</p>'); host.appendChild(body);
+      lbGet(gameOf(L.id)).then(top => renderBoard(body, top, null)).catch(() => { body.innerHTML = '<p class="muted">Could not reach the leaderboard just now.</p>'; });
+    };
+    ids.forEach(L => { const c = html('button', { class: 'chip', type: 'button' }, 'Level ' + L.n); c.onclick = () => show(L); chips.appendChild(c); });
+    main.appendChild(chips); main.appendChild(host);
+    show(ids.find(L => L.id === levelId) || ids[0]);
+  });
+}
+
+/* ============================================================= play: boss level */
+function startBoss() {
+  cancelAnim();
+  S = { L: BOSS, puzzles: [genBoss(), genBoss()], p: 0, s: 0, pts: 0, correct: 0, streak: 0, boss: true, perfect: true, qs: [0, 0, 0, 0, 0, 0], lb: 0, first: 0 };
+  showBoss(true);
+}
+function showBoss(fresh) {
+  cancelAnim();
+  const pz = S.puzzles[S.p], q = pz.steps[S.s];
+  q.picked = q.fn === null; q.pickWrong = 0; q.hintUsed = false; q.done = false; q.attempts = 0; q.t0 = performance.now();
+  shell(main => {
+    main.appendChild(html('div', { class: 'playbar' }, '<strong style="font-family:var(--display);font-size:19px">Level 5: ' + pz.title + ' (' + (S.p + 1) + ' of 2)</strong><div class="grow"><div class="progress"><i style="width:' + ((S.p * 3 + S.s) / 6 * 100) + '%"></i></div></div><span class="score">' + S.pts + ' pts</span>'));
+    const stage = html('div', { class: 'stage', id: 'stage' }, ''); main.appendChild(stage);
+    const card = html('section', { class: 'qcard' }, '');
+    card.innerHTML = '<div class="label"><span>Stage ' + (S.s + 1) + ' of 3</span><span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">' + esc(pz.story) + '</span></div>' +
+      '<div class="qrow"><div class="qtext">' + q.text + '</div><div class="tri" id="tri"></div></div><div id="ask"></div><div id="fb" aria-live="polite"></div>';
+    main.appendChild(card);
+    $('#tri').innerHTML = triSVG(q, false);
+    /* rebuild the mountain and put the climber straight at the right camp (no replay) */
+    pz.scene = sceneBoss(stage);
+    for (let i = 0; i < S.s; i++) pz.scene.jump(i, pz.steps[i].wasRight !== false);
+    drawAsk(q, () => finishBoss(pz, q));
+  });
+}
+function finishBoss(pz, q) {
+  q.attempts++;
+  const right = Math.abs(q.val - q.exact) <= q.tol;
+  const secs = (performance.now() - q.t0) / 1000;
+  const fb = $('#fb');
+  const lastStep = S.s === 2, lastPuzzle = S.p === 1;
+  if (!right && q.attempts === 1) {
+    fxFlash('rgb(169 68 42 / .45)'); fxShake($('.qcard')); fxShake($('#stage'));
+    fb.innerHTML = '<div class="feedback bad"><div class="verdict">Not quite. Have another go.</div><div>Check which two sides the question gives you and which ratio or rule links them. The hint can help.</div></div>';
+    q.done = false;
+    drawAsk(q, () => finishBoss(pz, q));
+    const i = $('#ans'); if (i) i.focus({ preventScroll: true });
+    return;
+  }
+  q.wasRight = right; q.first = right && q.attempts === 1;
+  const pts = right ? Math.max(5, 15 - (q.hintUsed ? 5 : 0) - 2 * q.pickWrong - (q.attempts > 1 ? 5 : 0)) : 0;
+  if (!right) S.perfect = false; else S.correct++;
+  if (right) { S.lb += q.first ? 100 + speedBonus(secs) : 50; if (q.first) S.first++; }
+  let bonus = 0;
+  if (lastStep && pz.steps.every(s => s.first)) { bonus = 30; S.lb += 100; }
+  S.pts += pts + bonus;
+  if (right) fxFlash('rgb(63 110 82 / .55)'); else { fxFlash('rgb(169 68 42 / .45)'); fxShake($('.qcard')); }
+  pz.scene.play(S.s, right, lastStep && bonus > 0);
+  fb.innerHTML = '<div class="feedback ' + (right ? 'good' : 'bad') + '"><div class="verdict">' + (right ? (q.first ? 'Correct!' : 'Got it on the second go!') + ' +' + pts + ' points' : 'Not this time: the answer is ' + fmt(q.exact) + (q.unit === 'm' ? ' m' : '°')) + (bonus ? ' · +30 summit bonus!' : '') + '</div>' +
+    (right ? '' : '<div>You slipped back to the last camp, but a rope pulls you up. Use the working below, then carry on.</div>') +
+    '<div class="solution">' + q.working.map(w => '<div>' + esc(w) + '</div>').join('') + '</div><div class="row"></div></div>';
+  const nb = html('button', { class: 'btn primary big', type: 'button' }, lastStep ? (lastPuzzle ? 'See my result' : 'Next mountain') : 'Next stage');
+  nb.onclick = () => {
+    if (!lastStep) { S.s++; showBoss(false); }
+    else if (!lastPuzzle) { S.p++; S.s = 0; showBoss(true); }
+    else summaryBoss();
+  };
+  fb.querySelector('.row').appendChild(nb); nb.focus({ preventScroll: true });
+}
+function summaryBoss() {
+  cancelAnim();
+  const stars = S.correct === 6 ? 3 : S.correct >= 5 ? 2 : S.correct >= 3 ? 1 : 0;
+  const prev = save.best.l5 || { pts: 0, stars: 0 }, before = rankOf(totalPts());
+  save.best.l5 = { pts: Math.max(prev.pts, S.pts), stars: Math.max(prev.stars, stars) }; persist();
+  const after = rankOf(totalPts());
+  shell(main => {
+    main.appendChild(html('section', { class: 'sheet' }, '<span class="script">The Summit Challenge</span><h1>' + (stars === 3 ? 'Summit reached, no slips!' : 'You made it to the top') + '</h1><p class="lead" style="margin-top:8px">' + starStr(stars) + '</p>'));
+    main.appendChild(html('section', { class: 'sumgrid' }, '<div class="tile"><div class="muted">Stages correct</div><div class="big">' + S.correct + ' / 6</div></div><div class="tile"><div class="muted">First time right</div><div class="big">' + S.first + ' / 6</div></div><div class="tile"><div class="muted">Trek score</div><div class="big">' + S.lb + '</div></div><div class="tile"><div class="muted">Rank</div><div class="big" style="font-size:22px">' + after.name + '</div></div>'));
+    if (after.i > before.i) main.appendChild(html('div', { class: 'feedback good' }, '<div class="verdict">New rank: ' + after.name + '!</div>'));
+    main.appendChild(boardPanel(BOSS.id, S.lb, BOSS.name));
+    const row = html('div', { class: 'row' }, '');
+    const again = html('button', { class: 'btn primary big', type: 'button' }, 'Play again'); again.onclick = startBoss;
+    const hm = html('button', { class: 'btn big', type: 'button' }, 'All levels'); hm.onclick = home;
+    row.appendChild(again); row.appendChild(hm); main.appendChild(row);
+  });
+}
+
+/* ================================================================= slider lab */
+function openLab() {
+  cancelAnim();
+  const st = { O: 5, A: 8 }, prev = { sin: null, cos: null, tan: null };
+  shell(main => {
+    main.appendChild(html('section', { class: 'sheet' }, '<span class="script">Explore</span><h2>Slider Lab</h2><p class="muted" style="margin-top:4px">Drag the sliders to change the opposite and adjacent sides. Watch what happens to the angle and to sin, cos and tan.</p>'));
+    const wrap = html('section', { class: 'lab' }, '');
+    const left = html('div', { class: 'stage', id: 'labstage' }, '');
+    const right = html('div', { class: 'panel' }, '');
+    right.innerHTML = '<div class="slider"><label for="sO"><span>Opposite</span><span id="vO"></span></label><input id="sO" type="range" min="1" max="12" step="0.5" value="5"></div><div class="slider"><label for="sA"><span>Adjacent</span><span id="vA"></span></label><input id="sA" type="range" min="1" max="12" step="0.5" value="8"></div><div class="readout" id="ro"></div><p class="muted" id="note" style="margin-top:12px;font-size:15px"></p>';
+    wrap.appendChild(left); wrap.appendChild(right); main.appendChild(wrap);
+    const svg = el('svg', { viewBox: '0 0 480 330', role: 'img', 'aria-label': 'A right-angled triangle that changes as the sliders move' }, left);
+    const gTri = el('polygon', { fill: NOTE_Y, 'fill-opacity': .5, stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
+    const ang = el('path', { fill: 'none', stroke: TERRA, 'stroke-width': 2.5 }, svg);
+    const ra = el('path', { fill: 'none', stroke: INK, 'stroke-width': 2 }, svg);
+    const tx = (x, y, anc, col) => el('text', { x, y, 'text-anchor': anc || 'middle', 'font-size': 19, 'font-weight': 700, 'font-family': 'STIX Two Text, Georgia, serif', fill: col || INK }, svg);
+    const tO = tx(0, 0, 'start'), tA = tx(0, 0), tH = tx(0, 0, 'end'), tT = tx(0, 0, 'start', TERRA);
+    const hik = makeFigure(svg, { pack: SAGE, hat: TERRA });
+    const mood = tx(240, 24, 'middle', SAGE);
+    function draw() {
+      const O = st.O, A = st.A, H = Math.hypot(O, A), th = deg(Math.atan2(O, A)), k = Math.min(300 / A, 220 / O, 36);
+      const x0 = 36, y0 = 290, x1 = x0 + A * k, y2 = y0 - O * k;
+      gTri.setAttribute('points', x0 + ',' + y0 + ' ' + x1 + ',' + y0 + ' ' + x1 + ',' + y2);
+      ra.setAttribute('d', 'M' + (x1 - 14) + ' ' + y0 + ' v-14 h14');
+      const r = Math.min(40, A * k * .4), a = rad(th);
+      ang.setAttribute('d', 'M' + (x0 + r) + ' ' + y0 + ' A' + r + ' ' + r + ' 0 0 0 ' + (x0 + r * Math.cos(a)) + ' ' + (y0 - r * Math.sin(a)));
+      tT.setAttribute('x', x0 + r + 8); tT.setAttribute('y', y0 - 8); tT.textContent = 'θ = ' + fmt(th) + '°';
+      tA.setAttribute('x', (x0 + x1) / 2); tA.setAttribute('y', y0 + 24); tA.textContent = 'adjacent ' + fmt(A);
+      tO.setAttribute('x', x1 + 8); tO.setAttribute('y', (y0 + y2) / 2 + 6); tO.textContent = 'opposite ' + fmt(O);
+      tH.setAttribute('x', (x0 + x1) / 2 - 10); tH.setAttribute('y', (y0 + y2) / 2 - 14); tH.textContent = 'hypotenuse ' + fmt(H, 2);
+      const u = .5, px = x0 + (x1 - x0) * u, py = y0 - (y0 - y2) * u;
+      hik.set({ x: px, y: py - 4, rot: th * .3, flip: 1 }); hik.walk(1.2, 18);
+      mood.textContent = th <= 30 ? 'Gentle stroll' : th <= 45 ? 'Steady climb' : th <= 60 ? 'Steep! Hold the rail' : 'Scramble! Hands needed';
+      $('#vO').textContent = fmt(O); $('#vA').textContent = fmt(A);
+      const v = { sin: O / H, cos: A / H, tan: O / A };
+      const arrow = k2 => prev[k2] == null ? '' : v[k2] > prev[k2] + 1e-9 ? ' <span class="up">▲</span>' : v[k2] < prev[k2] - 1e-9 ? ' <span class="down">▼</span>' : '';
+      $('#ro').innerHTML = '<div class="r"><span>hypotenuse</span><b>' + fmt(H, 2) + '</b></div><div class="r"><span>θ</span><b>' + fmt(th) + '°</b></div>' +
+        '<div class="r"><span>sin θ = opp ÷ hyp = ' + fmt(O) + ' ÷ ' + fmt(H, 2) + '</span><b>' + fmt(v.sin, 3) + arrow('sin') + '</b></div>' +
+        '<div class="r"><span>cos θ = adj ÷ hyp = ' + fmt(A) + ' ÷ ' + fmt(H, 2) + '</span><b>' + fmt(v.cos, 3) + arrow('cos') + '</b></div>' +
+        '<div class="r"><span>tan θ = opp ÷ adj = ' + fmt(O) + ' ÷ ' + fmt(A) + '</span><b>' + fmt(v.tan, 3) + arrow('tan') + '</b></div>';
+      $('#note').innerHTML = 'Try this: make the opposite bigger and keep the adjacent the same. Which of sin, cos and tan go up, and which go down? <span class="muted">Arrows show the change since your last move.</span>';
+      prev.sin = v.sin; prev.cos = v.cos; prev.tan = v.tan;
+    }
+    $('#sO').oninput = e => { st.O = +e.target.value; draw(); };
+    $('#sA').oninput = e => { st.A = +e.target.value; draw(); };
+    draw(); prev.sin = prev.cos = prev.tan = null; draw();
+  });
+}
+
+window.TT = { genPyth, genRatio, genAngle, genBoss, LEVELS, BOSS, studentGeom, startLevel, startBoss, openLab, home, save: () => save, S: () => S };
+home();
+})();
+</script>
+</body>
+</html>
