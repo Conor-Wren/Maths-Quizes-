@@ -130,6 +130,31 @@ noscript { display: block; padding: 20px; }
 .board li .pos{width:26px;font-family:var(--display);font-size:20px;text-align:center}
 .board li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board li .sc{font-variant-numeric:tabular-nums}
+
+*{--xpink:#2a2f3a}
+.xp-stage,.xp-ctl,.xp-res,.xp-card{color:#2a2f3a}
+.xp-stage{width:100%;box-sizing:border-box;background:#fffdf8;border:1px solid #d9d0bd;border-radius:16px;padding:10px;max-width:760px;margin:0 auto}
+.xp-stage svg{display:block;width:100%;height:auto}
+.xp-ctl{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;margin:14px auto 0}
+.xp-ctl .c{background:#fffdf8;border:1px solid #d9d0bd;border-radius:14px;padding:12px 14px}
+.xp-ctl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:18px}
+.xp-ctl label b{font-family:'STIX Two Text',Georgia,serif;font-size:26px;font-variant-numeric:tabular-nums}
+.xp-ctl input[type=range]{width:100%;margin:8px 0 2px;height:34px;accent-color:var(--star)}
+.xp-ctl .nudge{display:flex;gap:8px}.xp-ctl .nudge button{flex:1;min-height:40px;font-size:20px;font-weight:800}
+.xp-res{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:760px;margin:14px auto 0}
+.xp-card{background:#fffdf8;border:2px solid #d9d0bd;border-radius:16px;padding:14px 12px;text-align:center;transition:transform .25s,border-color .25s}
+.xp-card.pulse{transform:translateY(-3px);border-color:var(--star)}
+.xp-card .fn-name{font-family:'STIX Two Text',Georgia,serif;font-size:28px;font-weight:700;font-style:italic}
+.xp-card .fn-name i{font-style:normal;font-size:.8em;margin-left:2px}
+.xp-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:'STIX Two Text',Georgia,serif;font-size:18px;line-height:1.25;margin:2px 4px}
+.xp-frac .n{padding:0 8px 2px;border-bottom:2px solid currentColor}.xp-frac .d{padding:2px 8px 0}
+.xp-frac .t{font-size:13px;font-family:var(--body);font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.xp-card .eq{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;margin-top:6px;font-family:'STIX Two Text',Georgia,serif;font-size:19px}
+.xp-card .val{font-family:'STIX Two Text',Georgia,serif;font-size:42px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
+.xp-card .val .up{color:#2e7d32;font-size:20px}.xp-card .val .down{color:#c0392b;font-size:20px}
+.xp-bar{height:10px;border-radius:6px;background:#d9d0bd;overflow:hidden;margin-top:8px}.xp-bar>i{display:block;height:100%;background:var(--star);width:0;transition:width .2s}
+.xp-key{display:inline-block;border-bottom:4px solid;padding-bottom:1px;font-weight:700}
+@media (max-width:640px){.xp-res{grid-template-columns:1fr}.xp-ctl{grid-template-columns:1fr}}
 .podium{display:block;width:100%;max-width:480px;margin:6px auto 0}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1.5px solid var(--line-strong);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
@@ -175,6 +200,15 @@ header.top{background:var(--card);border:1px solid var(--line);border-radius:16p
 .lvl.pola.note::before{background:#b95b3c}
 .ondark{color:#f3e8d2;font-size:14px;text-shadow:0 1px 2px rgb(0 0 0 / .4)}
 .sr-only{position:absolute;left:-9999px}
+
+.needname .lvl{pointer-events:none;opacity:.35;filter:grayscale(.7)}
+.namecard{max-width:760px;margin:14px auto}.namecard h2{font-size:26px}
+.namerow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.namerow input,.namerow #nameinp{flex:1 1 200px;min-width:160px;padding:12px 14px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:#111;font-family:var(--body);font-size:22px}
+.whoami{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;font-size:18px}
+.totalboard{max-width:760px;margin:14px auto}.endboards{display:grid;gap:14px;margin:14px 0}
+.yourtotal{margin:8px 0 0;font-size:17px}
+.totalboard h3{font-size:24px}
 </style>
 </head>
 <body>
@@ -291,7 +325,7 @@ function makeFigure(parent, o) {
   const armL = el('line', st, g), armR = el('line', st, g);
   el('circle', { cx: 0, cy: -46, r: 7, fill: PAPER, stroke: col, 'stroke-width': 3 }, g);
   if (o.hat) el('path', { d: 'M-9 -49 L0 -61 L9 -49 Z', fill: o.hat, stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round' }, g);
-  const s = { x: 0, y: 0, rot: 0, flip: 1, sc: 1, ll: 0, lr: 0, al: 0, ar: 0 };
+  const s = { x: 0, y: 0, rot: 0, flip: 1, sc: 1, sx: 1, sy: 1, ll: 0, lr: 0, al: 0, ar: 0 };
   function limb(line, x0, y0, len, a) {
     const r = rad(a);
     line.setAttribute('x1', x0); line.setAttribute('y1', y0);
@@ -301,7 +335,7 @@ function makeFigure(parent, o) {
     Object.assign(s, p);
     limb(legL, 0, -20, 21, s.ll); limb(legR, 0, -20, 21, s.lr);
     limb(armL, 0, -37, 16, s.al); limb(armR, 0, -37, 16, s.ar);
-    g.setAttribute('transform', 'translate(' + s.x + ' ' + s.y + ') rotate(' + s.rot + ') scale(' + (s.flip * s.sc) + ' ' + s.sc + ')');
+    g.setAttribute('transform', 'translate(' + s.x + ' ' + s.y + ') rotate(' + s.rot + ') scale(' + (s.flip * s.sc * s.sx) + ' ' + (s.sc * s.sy) + ')');
   }
   function walk(phase, amp) {
     amp = amp || 30;
@@ -358,6 +392,54 @@ function sparks(svg, x, y) {
     const a = rnd(-2.6, -.5), d = rnd(10, 26);
     tween(380, u => { l.setAttribute('x1', x + Math.cos(a) * d * u); l.setAttribute('y1', y + Math.sin(a) * d * u); l.setAttribute('x2', x + Math.cos(a) * (d * u + 6)); l.setAttribute('y2', y + Math.sin(a) * (d * u + 6)); l.setAttribute('opacity', 1 - u); }).then(() => l.remove());
   }
+}
+
+/* ============================================================ physics and fluid motion helpers */
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3), easeInCubic = t => t * t * t;
+const easeOutBack = t => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const dampSwing = (u, k, w) => Math.exp(-k * u) * Math.sin(w * u);
+function trailDot(svg, x, y, col) {
+  if (REDUCED) return;
+  const c = el('circle', { cx: x, cy: y, r: 5, fill: col || MUST, opacity: .55 }, svg);
+  tween(420, u => { c.setAttribute('r', 5 * (1 - u)); c.setAttribute('opacity', .55 * (1 - u)); }).then(() => c.remove());
+}
+function dust(svg, x, y, n, spread) {
+  if (REDUCED) return;
+  n = n || 6; spread = spread || 50;
+  for (let i = 0; i < n; i++) {
+    const c = el('circle', { cx: x, cy: y, r: rnd(2.5, 5), fill: '#cbbfab', opacity: .9 }, svg);
+    const vx = rnd(-spread, spread), vy = rnd(-70, -25), r0 = +c.getAttribute('r');
+    tween(rnd(500, 800), u => { c.setAttribute('cx', x + vx * u); c.setAttribute('cy', y + vy * u + 60 * u * u); c.setAttribute('r', r0 + 6 * u); c.setAttribute('opacity', .8 * (1 - u)); }).then(() => c.remove());
+  }
+}
+function shakeSvg(svg, amp) {
+  if (REDUCED || !svg.animate) return;
+  amp = amp || 6;
+  svg.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + (-amp) + 'px,' + (amp * .6) + 'px)' }, { transform: 'translate(' + (amp * .8) + 'px,' + (-amp * .5) + 'px)' }, { transform: 'translate(' + (-amp * .4) + 'px,' + (amp * .3) + 'px)' }, { transform: 'translate(0,0)' }], { duration: 380, easing: 'ease-out' });
+}
+/* a body under gravity: falls, bounces and settles, with squash and stretch, dust and a trail. o.fig needs set({x,y,rot,sx,sy}) */
+function simFall(o) {
+  const id = runId;
+  return new Promise(res => {
+    let x = o.x, y = o.y, vx = o.vx || 0, vy = o.vy || 0, rot = o.rot || 0, sp = o.spin || 0, b = o.bounces == null ? 2 : o.bounces, sq = 0, tr = 0;
+    const set = ex => o.fig.set(Object.assign({ x, y, rot }, ex || {}));
+    if (REDUCED) { x += vx * .5; y = o.floor; set({ sx: 1, sy: 1 }); res(true); return; }
+    let last = performance.now();
+    (function step(now) {
+      if (id !== runId) { res(false); return; }
+      const dt = Math.min(.033, (now - last) / 1000); last = now;
+      vy += o.g * dt; x += vx * dt; y += vy * dt; rot += sp * dt;
+      tr += dt; if (o.trail && tr > .03) { tr = 0; trailDot(o.svg, x, y - 28, o.trail); }
+      if (y >= o.floor) {
+        y = o.floor;
+        if (b > 0 && Math.abs(vy) > 70) { b--; vy = -vy * .36; vx *= .55; sp *= .4; sq = .16; dust(o.svg, x, y, 6, 55); shakeSvg(o.svg, 3 + Math.min(6, Math.abs(vy) / 60)); if (o.onBounce) o.onBounce(); }
+        else { set({ sx: 1, sy: 1 }); res(true); return; }
+      }
+      if (sq > 0) { sq -= dt; const k = Math.max(0, sq / .16); set({ sx: 1 + .4 * k, sy: 1 - .4 * k }); }
+      else { const st = clamp(Math.abs(vy) / 900, 0, .25); set({ sx: 1 - st * .5, sy: 1 + st }); }
+      requestAnimationFrame(step);
+    })(last);
+  });
 }
 function tower(svg, E, kind) {
   /* a rocky tower whose top-left corner is E */
@@ -488,22 +570,35 @@ function sceneLadder(box, q) {
     } else if (out === 'short') {
       fig.set({ ll: 10, lr: -10, al: 40, ar: 178 });
       bubble(svg, pTop.x, pTop.y - 72, 'Just out of reach!', 'bad');
-      await tween(700, u => fig.set({ rot: 3 * Math.sin(u * 20) * (1 - u) }));
-      const y0 = P.y, y1 = Math.min(gy - 30, P.y + (gy - P.y) * 0.55);
-      await tween(900, u => {
-        const ty = y0 + (y1 - y0) * u, fx = wallX - Math.sqrt(Math.max(Lpx * Lpx - (gy - ty) * (gy - ty), 4));
-        setLadder({ x: fx, y: gy }, { x: wallX, y: ty }); fig.set({ x: wallX - 6, y: ty });
-      }, easeIn);
-      await tween(450, u => fig.set({ x: wallX - 12 - 20 * u, y: y1 + (gy - y1) * easeIn(u), rot: -80 * u }));
-      puff(svg, wallX - 30, gy - 4);
+      await tween(850, u => fig.set({ rot: 3 * Math.sin(u * 20) * (1 - u), ar: 178 - 14 * Math.sin(u * 16) * (1 - u), al: 40 + 10 * Math.sin(u * 12) }));
+      // the ladder begins to slip down the wall, speeding up under gravity
+      const slideTo = gy - 5, mid = P.y + (slideTo - P.y) * .5;
+      const ladAt = ty => { const fx = wallX - Math.sqrt(Math.max(Lpx * Lpx - (gy - ty) * (gy - ty), 4)); setLadder({ x: fx, y: gy }, { x: wallX, y: ty }); return fx; };
+      await tween(750, u => { const ty = P.y + (mid - P.y) * easeInCubic(u); ladAt(ty); fig.set({ x: wallX - 6, y: ty, rot: -12 * u, al: 40 + 100 * u, ar: 178 - 60 * u }); });
+      // the hiker is flung off while the ladder keeps sliding
+      shakeSvg(svg, 4);
+      const fall = simFall({ fig, svg, x: wallX - 6, y: mid, vx: -120, vy: -150, g: 1100, floor: gy, rot: -12, spin: -380, bounces: 2, trail: MUST });
+      const slide = tween(650, u => ladAt(mid + (slideTo - mid) * u * u)).then(async () => {
+        await tween(480, u => ladAt(slideTo - 9 * Math.abs(Math.sin(u * Math.PI * 2.5)) * (1 - u)));
+        dust(svg, wallX - Lpx, gy - 2, 7, 70); shakeSvg(svg, 5);
+      });
+      await Promise.all([fall, slide]);
+      fig.set({ rot: -90, al: 150, ar: 150 }); await sleep(350);
     } else {
       fig.set({ ll: 0, lr: 0, al: 150, ar: 150 });
       bubble(svg, pTop.x, pTop.y - 72, 'Whoa, too steep!', 'bad');
-      await tween(1400, u => {
-        const phi = phi0 + (168 - phi0) * u, Tp = tipAt(phi), p = lerp(F, Tp, top);
-        setLadder(F, Tp); fig.set({ x: p.x, y: p.y, rot: -(phi - phi0) });
-      }, easeIn);
-      puff(svg, F.x - 80, gy - 4);
+      // wobble, then the ladder tips backwards faster and faster
+      await tween(520, u => { const w = 2.5 * Math.sin(u * 22) * (.4 + u); const Tp = tipAt(phi0 + w), p = lerp(F, Tp, top); setLadder(F, Tp); fig.set({ x: p.x, y: p.y, rot: -w * 1.4, al: 150 + 12 * Math.sin(u * 30), ar: 150 - 12 * Math.sin(u * 30) }); });
+      const phiMid = phi0 + (118 - phi0);
+      await tween(1000, u => { const phi = phi0 + (phiMid - phi0) * easeInCubic(u), Tp = tipAt(phi), p = lerp(F, Tp, top); setLadder(F, Tp); fig.set({ x: p.x, y: p.y, rot: -(phi - phi0) * 1.05 }); });
+      shakeSvg(svg, 3);
+      const Tm = tipAt(phiMid), pm = lerp(F, Tm, top);
+      const fall = simFall({ fig, svg, x: pm.x, y: pm.y, vx: -170, vy: -60, g: 1000, floor: gy, rot: -(phiMid - phi0) * 1.05, spin: -300, bounces: 2, trail: MUST });
+      const crash = tween(750, u => setLadder(F, tipAt(phiMid + (172 - phiMid) * easeInCubic(u)))).then(async () => {
+        dust(svg, F.x - Lpx * .98, gy - 2, 7, 70); shakeSvg(svg, 5);
+        await tween(420, u => setLadder(F, tipAt(172 + 5 * Math.abs(Math.sin(u * Math.PI * 2)) * (1 - u))));
+      });
+      await Promise.all([fall, crash]);
     }
   }
   return { play };
@@ -549,16 +644,19 @@ function sceneWalk(box, q) {
         fig.set({ ll: 0, lr: 0, al: 20, ar: 150, rot: 0 });
         el('line', { x1: Es.x, y1: Es.y - 4, x2: E.x, y2: E.y - 4, stroke: TERRA, 'stroke-width': 2.5, 'stroke-dasharray': '4 5' }, svg);
         bubble(svg, Es.x, Es.y - 78, 'The boardwalk stops short!', 'bad');
-        await tween(900, u => fig.set({ al: 20 + 10 * Math.sin(u * 14) }));
+        await tween(1100, u => fig.set({ al: 20 + 150 * Math.abs(Math.sin(u * 9)), ar: 150 - 130 * Math.abs(Math.sin(u * 9)), rot: -8 * Math.sin(u * 9) * (1 - u) }));
       }
     } else {
       await tween(1100, u => { at(u * .55); fig.walk(u * 26); }, easeIO);
       bubble(svg, fig.s.x, fig.s.y - 80, 'Too steep to grip!', 'bad');
-      await tween(500, u => { fig.set({ rot: th * .3 - 18 * Math.sin(u * 12) }); fig.walk(u * 70, 40); });
-      await tween(900, u => {
-        at(.55 * (1 - u), -22); fig.walk(u * 40, 45);
-        if (!REDUCED && Math.random() < .25) puff(svg, fig.s.x, fig.s.y);
-      }, easeIn);
+      await tween(650, u => { fig.set({ rot: th * .3 - 20 * Math.sin(u * 13) * (.5 + u), al: 60 + 110 * Math.sin(u * 22), ar: 60 - 110 * Math.sin(u * 22) }); fig.walk(u * 70, 40); });
+      // the grip goes: slide back down the boardwalk, speeding up
+      const a0 = .55;
+      await tween(950, u => { const k = easeInCubic(u); at(a0 * (1 - k), -24 - 12 * u); fig.walk(u * 50, 45); if (!REDUCED && Math.random() < .35) { puff(svg, fig.s.x, fig.s.y); trailDot(svg, fig.s.x, fig.s.y - 24, '#cbbfab'); } });
+      const bp = lerp(B, Es, 0);
+      await simFall({ fig, svg, x: bp.x, y: bp.y - 5, vx: -95, vy: -170, g: 1000, floor: 290, rot: -24, spin: -420, bounces: 2, trail: '#cbbfab' });
+      await tween(550, u => { fig.set({ rot: -270 + 270 * easeOutBack(u), ll: 0, lr: 0, al: 30, ar: 30 }); });
+      fig.set({ rot: 0 });
       at(0, -10); fig.set({ ll: 0, lr: 0, al: 30, ar: 30 });
     }
   }
@@ -609,18 +707,18 @@ function sceneCable(box, q) {
       await tween(1100, u => place(P1, 0, .8 * u, 4 * Math.sin(u * 20)), easeIn);
       bubble(svg, P1.x - 40, P1.y - 70, 'Too steep: hold on!', 'bad');
       const base = pos(P1, 0, .8);
-      await tween(1700, u => {
-        place(P1, 0, .8, 40 * Math.exp(-u * 3) * Math.sin(u * 16));
-        hat.setAttribute('opacity', 1 - u); hat.setAttribute('cx', base.x + 40 * u); hat.setAttribute('cy', base.y + 20 - 90 * u + 150 * u * u);
-      });
-    } else {
+      const hatSet = { set: p => { if (p.x != null) hat.setAttribute('cx', p.x); if (p.y != null) hat.setAttribute('cy', p.y); } };
+      hat.setAttribute('opacity', 1);
+      const swing = tween(1900, u => { place(P1, 0, .8, 52 * dampSwing(u, 2.4, 15)); });
+      const fly = sleep(450).then(() => simFall({ fig: hatSet, svg, x: base.x, y: base.y + 14, vx: 150, vy: -230, g: 800, floor: 288, spin: 0, bounces: 3, trail: MUST }));
+      await Promise.all([swing, fly]);
       const len = Math.hypot(P1.x - P0.x, P1.y - P0.y);
       let last = 0;
       await tween(800, u => { drawCable(P1, len * .42 * u); place(P1, len * .42 * u, .15 * u, 0); }, easeOut);
       bubble(svg, B.x + 120, P0.y - 60, 'The cable sags!', 'bad');
       await tween(1800, u => {
-        const r = place(P1, len * .42, .15 + .5 * easeOut(u), 0);
-        if (r.onGround && !REDUCED && u - last > .08) { last = u; sparks(svg, r.x, 288); }
+        const r = place(P1, len * .42, .15 + .5 * easeIn(u), 3 * Math.sin(u * 14) * (1 - u));
+        if (r.onGround && !REDUCED && u - last > .08) { last = u; sparks(svg, r.x, 288); dust(svg, r.x, 288, 2, 30); }
       });
     }
   }
@@ -665,14 +763,14 @@ function sceneRamp(box, q) {
       const p = on(1);
       bubble(svg, p.x - 10, p.y - 78, 'Too shallow: no way up!', 'bad');
       await tween(250, u => put(p.x + 7 * u, p.y, p.r));
-      await tween(1000, u => { const q2 = on(1 - .85 * u); put(q2.x, q2.y, q2.r); }, easeIn);
+      await tween(1150, u => { const q2 = on(1 - .85 * easeInCubic(u) * .9 - .1 * u); put(q2.x, q2.y, q2.r + 4 * Math.sin(u * 22)); if (!REDUCED && Math.random() < .3) trailDot(svg, q2.x, q2.y, '#cbbfab'); }, easeIn);
+      puff(svg, B.x + 4, 286);
     } else {
       await tween(1000, u => { const p = on(.72 * u); put(p.x, p.y, p.r); }, easeIn);
       bubble(svg, on(.72).x - 30, on(.72).y - 80, 'Too steep: nosedive!', 'bad');
-      await tween(1200, u => {
-        const p = on(.72 * (1 - u * u)); put(p.x - 8 * u, p.y - 30 * Math.sin(u * Math.PI), p.r - 300 * u);
-      });
-      put(B.x - 6, 288, -110); puff(svg, B.x, 286);
+      const rp = on(.72), riderSet = { set: p => put(p.x, p.y, p.rot) };
+      await simFall({ fig: riderSet, svg, x: rp.x, y: rp.y, vx: -130, vy: -140, g: 1000, floor: 288, rot: rp.r, spin: -430, bounces: 3, trail: MUST });
+      puff(svg, B.x, 286);
     }
   }
   return { play };
@@ -711,9 +809,10 @@ function sceneBoss(box) {
     } else {
       await tween(950, u => { put(posAt(step, .45 * u), -14); fig.walk(u * 20); }, easeIn);
       bubble(svg, fig.s.x, fig.s.y - 80, 'Slipped!', 'bad');
-      await tween(800, u => { put(posAt(step, .45 * (1 - u)), -26); fig.walk(u * 40, 44); if (!REDUCED && Math.random() < .2) puff(svg, fig.s.x, fig.s.y); }, easeIn);
+      await tween(900, u => { const k = easeInCubic(u); put(posAt(step, .45 * (1 - k)), -26 - 10 * u); fig.walk(u * 40, 44); fig.set({ al: 60 + 110 * Math.sin(u * 20), ar: 60 - 110 * Math.sin(u * 20) }); if (!REDUCED && Math.random() < .35) { puff(svg, fig.s.x, fig.s.y); trailDot(svg, fig.s.x, fig.s.y - 24, '#cbbfab'); } });
+      dust(svg, fig.s.x, fig.s.y, 5, 45); shakeSvg(svg, 4);
       rope.setAttribute('x1', a.x); rope.setAttribute('y1', a.y - 20); rope.setAttribute('x2', b.x); rope.setAttribute('y2', b.y - 20); rope.setAttribute('opacity', 1);
-      await tween(900, u => { put(posAt(step, u), -14); fig.walk(u * 8); }, easeIO);
+      await tween(1000, u => { put(posAt(step, u), -14); fig.walk(u * 8); }, easeOutBack);
       flags[step + 1].setAttribute('fill', '#b0a58f');
       rope.setAttribute('opacity', 0);
       fig.set({ ll: 0, lr: 0, al: 20, ar: 20 });
@@ -911,7 +1010,7 @@ function shell(inner) {
   const nav = html('div', { class: 'nav' }, '');
   const r = rankOf(totalPts());
   nav.appendChild(html('span', { class: 'muted', style: 'font-weight:700' }, r.name + ' · ' + totalPts() + ' pts'));
-  const lab = html('button', { class: 'btn', type: 'button' }, 'Slider Lab'); lab.onclick = openLab; nav.appendChild(lab);
+  const lab = html('button', { class: 'btn', type: 'button' }, 'Experiment'); lab.onclick = openLab; nav.appendChild(lab);
   const bd = html('button', { class: 'btn', type: 'button' }, 'Leaderboards'); bd.onclick = () => openBoards(); nav.appendChild(bd);
   const hm = html('button', { class: 'btn', type: 'button' }, 'All levels'); hm.onclick = home; nav.appendChild(hm);
   hd.appendChild(brand); hd.appendChild(nav); app.appendChild(hd);
@@ -935,6 +1034,7 @@ function home() {
       '<span class="muted" style="font-weight:700;letter-spacing:.08em;font-size:13px;text-transform:uppercase">Your rank</span><div class="name"><img class="badge" src="' + IMG.b[r.i] + '" alt="">' + r.name + '</div><div class="bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div><div class="muted">' + tp + ' points' + (r.next ? ' · ' + (r.next[0] - tp) + ' to go for ' + r.next[1] : ' · top rank reached') + '</div>'));
     hero.appendChild(col);
     main.appendChild(hero);
+    homeExtras(main);
     const grid = html('section', { class: 'levels pol' }, '');
     LEVELS.concat([BOSS]).forEach((L, i) => {
       const b = save.best[L.id] || { pts: 0, stars: 0 };
@@ -942,16 +1042,16 @@ function home() {
       c.onclick = () => L === BOSS ? startBoss() : startLevel(L);
       grid.appendChild(c);
     });
-    const lab = html('button', { class: 'lvl pola note', type: 'button', style: '--c:var(--l6)' }, '<span class="num">Explore</span><h3>Slider Lab</h3><span class="sub" style="color:var(--ink)">Change the sides, watch the ratios</span><p style="font-size:14px;line-height:1.35">Drag the opposite and adjacent sliders and see sin, cos and tan change.</p><div class="meta"><span>No score, just play</span></div>');
+    const lab = html('button', { class: 'lvl pola note', type: 'button', style: '--c:var(--l6)' }, '<span class="num">Experiment</span><h3>Trig Experiment</h3><span class="sub" style="color:var(--ink)">Change the sides, watch the ratios</span><p style="font-size:14px;line-height:1.35">Make the opposite or adjacent side longer or shorter and see sin, cos and tan change live.</p><div class="meta"><span>No score, just explore</span></div>');
     lab.onclick = openLab; grid.appendChild(lab);
     main.appendChild(grid);
-    main.appendChild(html('p', { class: 'ondark' }, 'Your points and stars are saved in this browser. Your rank counts your best score on each level. Class leaderboards are on the Leaderboards button.'));
   });
 }
 
 /* ============================================================== play: levels */
 let S = null;
 function startLevel(L) {
+  if (!getName()) { home(); return; }
   cancelAnim();
   S = { L, qs: L.make(), i: 0, pts: 0, correct: 0, streak: 0, lb: 0, first: 0 };
   showQ();
@@ -1104,8 +1204,9 @@ function podiumSVG(top) {
   const slots = [{ i: 1, x: 88, h: 84, hat: TERRA, c: '#cbbfab' }, { i: 0, x: 210, h: 106, hat: MUST, c: MUST }, { i: 2, x: 332, h: 70, hat: SAGE, c: '#b9cdbf' }];
   el('line', { x1: 8, y1: gy, x2: 412, y2: gy, stroke: INK, 'stroke-width': 3, 'stroke-linecap': 'round' }, svg);
   slots.forEach(s => {
-    const e = top[s.i]; if (!e) return;
+    const e = top[s.i];
     const g = el('g', {}, svg);
+    if (!e) { el('rect', { x: s.x - 54, y: gy - s.h, width: 108, height: s.h, rx: 4, fill: s.c, 'fill-opacity': .35, stroke: INK, 'stroke-opacity': .4, 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }, g); const n0 = el('text', { x: s.x, y: gy - s.h + 28, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, 'font-family': 'Fraunces, Georgia, serif', fill: INK, 'fill-opacity': .45 }, g); n0.textContent = s.i + 1; const q0 = el('text', { x: s.x, y: gy - s.h + 52, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, 'font-family': 'Atkinson Hyperlegible, Segoe UI, sans-serif', fill: INK, 'fill-opacity': .5 }, g); q0.textContent = 'Could be you'; return; }
     el('rect', { x: s.x - 54, y: gy - s.h, width: 108, height: s.h, rx: 4, fill: s.c, stroke: INK, 'stroke-width': 2.5 }, g);
     const num = el('text', { x: s.x, y: gy - s.h + 28, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, 'font-family': 'Fraunces, Georgia, serif', fill: INK }, g); num.textContent = s.i + 1;
     if (s.h > 60) {
@@ -1123,52 +1224,88 @@ function podiumSVG(top) {
 }
 function renderBoard(host, top, myId) {
   host.innerHTML = '';
-  if (!top.length) { host.appendChild(html('p', { class: 'muted' }, 'No scores yet. Be the first on the board!')); return; }
   host.appendChild(podiumSVG(top));
+  if (!top.length) host.appendChild(html('p', { class: 'muted', style: 'text-align:center' }, 'No scores yet. Be the first on the podium!'));
   const ol = html('ol', {}, '');
   top.forEach((e, i) => {
-    const li = html('li', { class: e.id === myId ? 'me' : '' }, '<span class="pos">' + (i + 1) + '</span><span class="nm">' + esc(e.name) + '</span><span class="sc">' + esc(e.score) + '</span>');
+    const li = html('li', { class: (e.id === myId || (getName() && String(e.name).toLowerCase() === getName().toLowerCase())) ? 'me' : '' }, '<span class="pos">' + (i + 1) + '</span><span class="nm">' + esc(e.name) + '</span><span class="sc">' + esc(e.score) + '</span>');
     ol.appendChild(li);
   });
   host.appendChild(ol);
 }
-function boardPanel(levelId, score, name) {
-  const game = gameOf(levelId);
-  const p = html('section', { class: 'panel board' }, '<h3>Class leaderboard: ' + esc(name) + '</h3><p class="muted" style="margin-top:4px">Your Trek score this run: <b style="color:var(--ink)">' + score + '</b>. Quick, correct answers score the most.</p>');
-  const host = html('div', { 'aria-live': 'polite' }, '');
-  if (!SCRIPT_URL) { p.appendChild(html('p', { class: 'muted', style: 'margin-top:8px' }, 'The class leaderboard is switched off in this preview.')); return p; }
-  const form = html('div', { class: 'inputrow', style: 'margin:12px 0 4px' }, '');
-  const inp = html('input', { type: 'text', maxlength: '20', autocomplete: 'off', 'aria-label': 'Your name', placeholder: 'Your name', style: 'width:200px;font-family:var(--body);font-size:18px' }, '');
-  try { inp.value = localStorage.getItem(NAME_KEY) || ''; } catch (e) { /* ignore */ }
-  const go = html('button', { class: 'btn primary', type: 'button' }, 'Add my score');
-  const msg = html('span', { class: 'muted', style: 'font-size:14px' }, '');
-  form.appendChild(inp); form.appendChild(go); form.appendChild(msg);
-  p.appendChild(form); p.appendChild(host);
-  host.appendChild(html('p', { class: 'muted' }, 'Loading the board...'));
-  lbGet(game).then(top => renderBoard(host, top, null)).catch(() => { host.innerHTML = '<p class="muted">Could not reach the leaderboard just now.</p>'; });
-  let posted = false;
-  const submit = async () => {
-    if (posted) return;
-    const nm = inp.value.trim().slice(0, 20);
-    if (!nm) { msg.textContent = 'Type a name first.'; return; }
-    try { localStorage.setItem(NAME_KEY, nm); } catch (e) { /* ignore */ }
-    go.disabled = true; msg.textContent = 'Saving...';
-    try {
-      const r = await lbPost(game, nm, score);
-      posted = true; inp.disabled = true;
-      const inTop = (r.top || []).some(e => e.id === r.id);
-      msg.textContent = inTop ? 'You made the top 5!' : 'Saved, but not in the top 5 yet. Play again and beat it!';
-      renderBoard(host, r.top || [], r.id);
-    } catch (e) { go.disabled = false; msg.textContent = 'Could not save just now. Try again.'; }
-  };
-  go.onclick = submit; inp.onkeydown = e => { if (e.key === 'Enter') submit(); };
+
+/* ============================================================ name, totals and boards */
+const ALL_GAME = 'trigAll';
+const BEST_KEY = NAME_KEY + '.best';
+const GAMEOF = a => 'trig' + (typeof a === 'object' ? a.id : a).slice(1);
+function getName() { try { return (localStorage.getItem(NAME_KEY) || '').trim(); } catch (e) { return ''; } }
+function setName(n) { try { localStorage.setItem(NAME_KEY, n); } catch (e) { /* ignore */ } }
+function bests() { try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); } catch (e) { return {}; } }
+function myTotal() { const b = bests(); return Object.keys(b).reduce((s, k) => s + b[k], 0); }
+async function recordScore(a, score) {
+  const id = typeof a === 'object' ? a.id : a, b = bests(), isBest = !(id in b) || score > b[id];
+  if (isBest) { b[id] = score; try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (e) { /* ignore */ } }
+  const nm = getName(), out = { isBest };
+  if (!nm || !SCRIPT_URL) return out;
+  try { if (isBest) out.lvl = await lbPost(GAMEOF(a), nm, score); } catch (e) { /* ignore */ }
+  try { out.tot = await lbPost(ALL_GAME, nm, myTotal()); } catch (e) { /* ignore */ }
+  return out;
+}
+function totalPanel(heading, sub) {
+  const p = html('section', { class: 'panel board totalboard' }, '<h3>' + heading + '</h3><p class="muted" style="margin-top:4px">' + sub + '</p>');
+  const host = html('div', { 'aria-live': 'polite' }, ''); p.appendChild(host);
+  p.refresh = (top, id) => renderBoard(host, top, id);
+  if (!SCRIPT_URL) { host.appendChild(html('p', { class: 'muted' }, 'The class leaderboard is switched off in this preview.')); return p; }
+  host.appendChild(html('p', { class: 'muted' }, 'Loading the podium...'));
+  lbGet(ALL_GAME).then(top => renderBoard(host, top, null)).catch(() => { host.innerHTML = '<p class="muted">Could not reach the leaderboard just now.</p>'; });
   return p;
+}
+function homeExtras(main) {
+  const nm = getName();
+  if (!nm) main.classList.add('needname');
+  const card = html('section', { class: 'panel namecard' }, '');
+  if (!nm) {
+    card.innerHTML = '<h2 style="margin:0">First, what is your name?</h2><p class="muted" style="margin:4px 0 10px">Your name goes on the class podium. Type it in to unlock the levels.</p>';
+    const row = html('div', { class: 'namerow' }, '');
+    const inp = html('input', { type: 'text', maxlength: '16', autocomplete: 'off', 'aria-label': 'Your name', placeholder: 'Your name', id: 'nameinp' }, '');
+    const go = html('button', { class: 'btn primary big', type: 'button' }, "Let's go");
+    const msg = html('span', { class: 'muted', style: 'font-size:15px' }, '');
+    const submit = () => { const v = inp.value.replace(/[^\p{L}\p{N} '.-]/gu, '').trim().slice(0, 16); if (!v) { msg.textContent = 'Type your name first.'; return; } setName(v); home(); };
+    go.onclick = submit; inp.onkeydown = e => { if (e.key === 'Enter') submit(); };
+    row.appendChild(inp); row.appendChild(go); card.appendChild(row); card.appendChild(msg);
+  } else {
+    card.innerHTML = '<div class="whoami"><span>Playing as <b>' + esc(nm) + '</b></span><span class="yt">Your total: <b>' + myTotal() + '</b> points</span></div>';
+    const ch = html('button', { class: 'btn', type: 'button' }, 'Not you? Change name');
+    ch.onclick = () => { try { localStorage.removeItem(NAME_KEY); localStorage.removeItem(BEST_KEY); } catch (e) { /* ignore */ } home(); };
+    card.querySelector('.whoami').appendChild(ch);
+  }
+  main.appendChild(card);
+  main.appendChild(totalPanel('Overall points podium', 'Every student&#39;s best scores on all the levels added up. Play every level to climb to the top!'));
+}
+function boardPanel(a, score, name) {
+  const lname = name || a.name, game = GAMEOF(a);
+  const wrap = html('div', { class: 'endboards' }, '');
+  const tp = totalPanel('Overall points podium', 'Your best score on every level, added up. Play all the levels to climb!');
+  const you = html('p', { class: 'yourtotal' }, 'Saving your score...'); tp.insertBefore(you, tp.children[2]);
+  const lp = html('section', { class: 'panel board' }, '<h3>Level board: ' + esc(lname) + '</h3><p class="muted" style="margin-top:4px">Your score this run: <b style="color:var(--ink)">' + score + '</b>.</p>');
+  const lh = html('div', { 'aria-live': 'polite' }, ''); lp.appendChild(lh);
+  wrap.appendChild(tp); wrap.appendChild(lp);
+  if (!SCRIPT_URL) { you.textContent = 'Your total: ' + myTotal() + ' points.'; return wrap; }
+  lh.appendChild(html('p', { class: 'muted' }, 'Loading the board...'));
+  recordScore(a, score).then(r => {
+    you.innerHTML = (r.isBest ? '<b>New best on this level!</b> ' : 'Your best on this level is higher, so beat it to raise your total. ') + 'Your total: <b>' + myTotal() + '</b> points.';
+    if (r.tot) tp.refresh(r.tot.top || [], r.tot.id);
+    if (r.lvl) renderBoard(lh, r.lvl.top || [], r.lvl.id);
+    else lbGet(game).then(top => renderBoard(lh, top, null)).catch(() => { lh.innerHTML = '<p class="muted">Could not reach the leaderboard just now.</p>'; });
+  });
+  return wrap;
 }
 function openBoards(levelId) {
   cancelAnim();
   const ids = LEVELS.concat([BOSS]);
   shell(main => {
     main.appendChild(html('section', { class: 'sheet' }, '<span class="script">Class leaderboards</span><h2>Top trekkers</h2><p class="muted" style="margin-top:4px">The top five on each level.</p>'));
+    main.appendChild(totalPanel('Overall points podium', 'Everyone&#39;s best scores on every level added up.'));
     const chips = html('div', { class: 'chips' }, '');
     const host = html('div', { class: 'panel board', 'aria-live': 'polite' }, '');
     const show = L => {
@@ -1186,6 +1323,7 @@ function openBoards(levelId) {
 
 /* ============================================================= play: boss level */
 function startBoss() {
+  if (!getName()) { home(); return; }
   cancelAnim();
   S = { L: BOSS, puzzles: [genBoss(), genBoss()], p: 0, s: 0, pts: 0, correct: 0, streak: 0, boss: true, perfect: true, qs: [0, 0, 0, 0, 0, 0], lb: 0, first: 0 };
   showBoss(true);
@@ -1264,47 +1402,61 @@ function summaryBoss() {
 function openLab() {
   cancelAnim();
   const st = { O: 5, A: 8 }, prev = { sin: null, cos: null, tan: null };
+  const fr = (n, d, tag) => '<span class="xp-frac"><span class="n">' + n + '</span><span class="d">' + d + '</span></span>';
   shell(main => {
-    main.appendChild(html('section', { class: 'sheet' }, '<span class="script">Explore</span><h2>Slider Lab</h2><p class="muted" style="margin-top:4px">Drag the sliders to change the opposite and adjacent sides. Watch what happens to the angle and to sin, cos and tan.</p>'));
-    const wrap = html('section', { class: 'lab' }, '');
-    const left = html('div', { class: 'stage', id: 'labstage' }, '');
-    const right = html('div', { class: 'panel' }, '');
-    right.innerHTML = '<div class="slider"><label for="sO"><span>Opposite</span><span id="vO"></span></label><input id="sO" type="range" min="1" max="12" step="0.5" value="5"></div><div class="slider"><label for="sA"><span>Adjacent</span><span id="vA"></span></label><input id="sA" type="range" min="1" max="12" step="0.5" value="8"></div><div class="readout" id="ro"></div><p class="muted" id="note" style="margin-top:12px;font-size:15px"></p>';
-    wrap.appendChild(left); wrap.appendChild(right); main.appendChild(wrap);
-    const svg = el('svg', { viewBox: '0 0 480 330', role: 'img', 'aria-label': 'A right-angled triangle that changes as the sliders move' }, left);
+    main.appendChild(html('section', { class: 'sheet' }, '<span class="script">Experiment</span><h2>What happens to sin, cos and tan?</h2><p class="muted" style="margin-top:4px">Change the <span class="xp-key" style="border-color:' + TERRA + '">opposite</span> or <span class="xp-key" style="border-color:' + SAGE + '">adjacent</span> side. Watch the angle and the three ratios change as you go.</p>'));
+    const stage = html('div', { class: 'xp-stage' }, ''); main.appendChild(stage);
+    const ctl = html('div', { class: 'xp-ctl' }, '<div class="c"><label for="sO"><span>Opposite side</span><b id="vO"></b></label><input id="sO" type="range" min="1" max="12" step="0.5" value="5"><div class="nudge"><button class="btn" type="button" id="oM" aria-label="Make the opposite side shorter">−</button><button class="btn" type="button" id="oP" aria-label="Make the opposite side longer">+</button></div></div><div class="c"><label for="sA"><span>Adjacent side</span><b id="vA"></b></label><input id="sA" type="range" min="1" max="12" step="0.5" value="8"><div class="nudge"><button class="btn" type="button" id="aM" aria-label="Make the adjacent side shorter">−</button><button class="btn" type="button" id="aP" aria-label="Make the adjacent side longer">+</button></div></div>');
+    main.appendChild(ctl);
+    const res = html('div', { class: 'xp-res', 'aria-live': 'polite' }, ''); main.appendChild(res);
+    const note = html('p', { class: 'ondark', style: 'max-width:760px;margin:14px auto 0;font-size:16px' }, 'Try this: keep the adjacent side the same and make the opposite side longer. Which of sin, cos and tan go up? Which go down? Then try the other way round. The arrows show the change since your last move.');
+    main.appendChild(note);
+    const svg = el('svg', { viewBox: '0 0 560 300', role: 'img', 'aria-label': 'A right-angled triangle that changes as you change the sides' }, stage);
     const gTri = el('polygon', { fill: NOTE_Y, 'fill-opacity': .5, stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
-    const ang = el('path', { fill: 'none', stroke: TERRA, 'stroke-width': 2.5 }, svg);
+    const lO = el('line', { stroke: TERRA, 'stroke-width': 7, 'stroke-linecap': 'round' }, svg);
+    const lA = el('line', { stroke: SAGE, 'stroke-width': 7, 'stroke-linecap': 'round' }, svg);
+    const ang = el('path', { fill: 'none', stroke: INK, 'stroke-width': 2.5 }, svg);
     const ra = el('path', { fill: 'none', stroke: INK, 'stroke-width': 2 }, svg);
-    const tx = (x, y, anc, col) => el('text', { x, y, 'text-anchor': anc || 'middle', 'font-size': 19, 'font-weight': 700, 'font-family': 'STIX Two Text, Georgia, serif', fill: col || INK }, svg);
-    const tO = tx(0, 0, 'start'), tA = tx(0, 0), tH = tx(0, 0, 'end'), tT = tx(0, 0, 'start', TERRA);
+    const tx = (anc, col, sz) => el('text', { x: 0, y: 0, 'text-anchor': anc, 'font-size': sz || 20, 'font-weight': 700, 'font-family': 'STIX Two Text, Georgia, serif', fill: col || INK }, svg);
+    const tO = tx('start'), tA = tx('middle'), tH = tx('end'), tT = tx('start', INK, 22);
     const hik = makeFigure(svg, { pack: SAGE, hat: TERRA });
-    const mood = tx(240, 24, 'middle', SAGE);
+    const mood = tx('middle', SAGE, 18); mood.setAttribute('x', 280); mood.setAttribute('y', 24);
+    function card(k, name, nN, nD, vN, vD, v, col) {
+      return '<div class="xp-card" data-k="' + k + '"><div class="fn-name">' + name + ' <i>θ</i></div><div class="eq">' + fr('<span class="xp-key" style="border:0">' + nN + '</span>', nD) + '<span>=</span>' + fr(vN, vD) + '</div><div class="val">' + fmt(v, 3) + '<span id="ar_' + k + '"></span></div><div class="xp-bar" aria-hidden="true"><i style="width:' + Math.min(100, v * (k === 'tan' ? 25 : 100)) + '%"></i></div></div>';
+    }
     function draw() {
-      const O = st.O, A = st.A, H = Math.hypot(O, A), th = deg(Math.atan2(O, A)), k = Math.min(300 / A, 220 / O, 36);
-      const x0 = 36, y0 = 290, x1 = x0 + A * k, y2 = y0 - O * k;
+      const O = st.O, A = st.A, H = Math.hypot(O, A), th = deg(Math.atan2(O, A)), k = Math.min(380 / A, 200 / O, 40);
+      const x0 = 50, y0 = 262, x1 = x0 + A * k, y2 = y0 - O * k;
       gTri.setAttribute('points', x0 + ',' + y0 + ' ' + x1 + ',' + y0 + ' ' + x1 + ',' + y2);
+      lA.setAttribute('x1', x0); lA.setAttribute('y1', y0); lA.setAttribute('x2', x1); lA.setAttribute('y2', y0);
+      lO.setAttribute('x1', x1); lO.setAttribute('y1', y0); lO.setAttribute('x2', x1); lO.setAttribute('y2', y2);
       ra.setAttribute('d', 'M' + (x1 - 14) + ' ' + y0 + ' v-14 h14');
-      const r = Math.min(40, A * k * .4), a = rad(th);
+      const r = Math.min(46, A * k * .4), a = rad(th);
       ang.setAttribute('d', 'M' + (x0 + r) + ' ' + y0 + ' A' + r + ' ' + r + ' 0 0 0 ' + (x0 + r * Math.cos(a)) + ' ' + (y0 - r * Math.sin(a)));
-      tT.setAttribute('x', x0 + r + 8); tT.setAttribute('y', y0 - 8); tT.textContent = 'θ = ' + fmt(th) + '°';
-      tA.setAttribute('x', (x0 + x1) / 2); tA.setAttribute('y', y0 + 24); tA.textContent = 'adjacent ' + fmt(A);
-      tO.setAttribute('x', x1 + 8); tO.setAttribute('y', (y0 + y2) / 2 + 6); tO.textContent = 'opposite ' + fmt(O);
-      tH.setAttribute('x', (x0 + x1) / 2 - 10); tH.setAttribute('y', (y0 + y2) / 2 - 14); tH.textContent = 'hypotenuse ' + fmt(H, 2);
-      const u = .5, px = x0 + (x1 - x0) * u, py = y0 - (y0 - y2) * u;
+      tT.setAttribute('x', x0 + r + 10); tT.setAttribute('y', y0 - 10); tT.textContent = 'θ = ' + fmt(th, 1) + '°';
+      tA.setAttribute('x', (x0 + x1) / 2); tA.setAttribute('y', y0 + 28); tA.textContent = 'adjacent = ' + fmt(A);
+      tO.setAttribute('x', x1 + 10); tO.setAttribute('y', (y0 + y2) / 2 + 6); tO.textContent = 'opposite = ' + fmt(O);
+      tH.setAttribute('x', Math.max(x0 + (x1 - x0) * .8 - 14, 215)); tH.setAttribute('y', y0 - (y0 - y2) * .8 - 6); tH.textContent = 'hypotenuse = ' + fmt(H, 2);
+      const u = .38, px = x0 + (x1 - x0) * u, py = y0 - (y0 - y2) * u;
       hik.set({ x: px, y: py - 4, rot: th * .3, flip: 1 }); hik.walk(1.2, 18);
       mood.textContent = th <= 30 ? 'Gentle stroll' : th <= 45 ? 'Steady climb' : th <= 60 ? 'Steep! Hold the rail' : 'Scramble! Hands needed';
       $('#vO').textContent = fmt(O); $('#vA').textContent = fmt(A);
       const v = { sin: O / H, cos: A / H, tan: O / A };
-      const arrow = k2 => prev[k2] == null ? '' : v[k2] > prev[k2] + 1e-9 ? ' <span class="up">▲</span>' : v[k2] < prev[k2] - 1e-9 ? ' <span class="down">▼</span>' : '';
-      $('#ro').innerHTML = '<div class="r"><span>hypotenuse</span><b>' + fmt(H, 2) + '</b></div><div class="r"><span>θ</span><b>' + fmt(th) + '°</b></div>' +
-        '<div class="r"><span>sin θ = opp ÷ hyp = ' + fmt(O) + ' ÷ ' + fmt(H, 2) + '</span><b>' + fmt(v.sin, 3) + arrow('sin') + '</b></div>' +
-        '<div class="r"><span>cos θ = adj ÷ hyp = ' + fmt(A) + ' ÷ ' + fmt(H, 2) + '</span><b>' + fmt(v.cos, 3) + arrow('cos') + '</b></div>' +
-        '<div class="r"><span>tan θ = opp ÷ adj = ' + fmt(O) + ' ÷ ' + fmt(A) + '</span><b>' + fmt(v.tan, 3) + arrow('tan') + '</b></div>';
-      $('#note').innerHTML = 'Try this: make the opposite bigger and keep the adjacent the same. Which of sin, cos and tan go up, and which go down? <span class="muted">Arrows show the change since your last move.</span>';
-      prev.sin = v.sin; prev.cos = v.cos; prev.tan = v.tan;
+      const C = (s, c) => '<span style="border-bottom:4px solid ' + c + ';font-weight:700">' + s + '</span>';
+      const hc = '<span style="font-weight:700">' + fmt(H, 2) + '</span>';
+      res.innerHTML = card('sin', 'sin', 'opposite', 'hypotenuse', C(fmt(O), TERRA), hc, v.sin) + card('cos', 'cos', 'adjacent', 'hypotenuse', C(fmt(A), SAGE), hc, v.cos) + card('tan', 'tan', 'opposite', 'adjacent', C(fmt(O), TERRA), C(fmt(A), SAGE), v.tan);
+      ['sin', 'cos', 'tan'].forEach(k2 => {
+        const d = prev[k2] == null ? 0 : v[k2] > prev[k2] + 1e-9 ? 1 : v[k2] < prev[k2] - 1e-9 ? -1 : 0;
+        $('#ar_' + k2).innerHTML = d > 0 ? ' <span class="up">▲</span>' : d < 0 ? ' <span class="down">▼</span>' : '';
+        const cd = res.querySelector('[data-k="' + k2 + '"]'); if (d && !REDUCED) { cd.classList.add('pulse'); setTimeout(() => cd.classList.remove('pulse'), 220); }
+        prev[k2] = v[k2];
+      });
     }
+    const set = (key, val) => { st[key] = clamp(Math.round(val * 2) / 2, 1, 12); $('#s' + key).value = st[key]; draw(); };
     $('#sO').oninput = e => { st.O = +e.target.value; draw(); };
     $('#sA').oninput = e => { st.A = +e.target.value; draw(); };
+    $('#oM').onclick = () => set('O', st.O - .5); $('#oP').onclick = () => set('O', st.O + .5);
+    $('#aM').onclick = () => set('A', st.A - .5); $('#aP').onclick = () => set('A', st.A + .5);
     draw(); prev.sin = prev.cos = prev.tan = null; draw();
   });
 }
