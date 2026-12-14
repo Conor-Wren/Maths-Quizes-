@@ -209,6 +209,27 @@ header.top{background:var(--card);border:1px solid var(--line);border-radius:16p
 .totalboard{max-width:760px;margin:14px auto}.endboards{display:grid;gap:14px;margin:14px 0}
 .yourtotal{margin:8px 0 0;font-size:17px}
 .totalboard h3{font-size:24px}
+
+.podium2{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:14px auto 6px;max-width:560px;padding-top:6px}
+.step2{flex:1;max-width:180px;display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}
+.hero2c{width:88%;max-width:118px;filter:drop-shadow(0 8px 6px #0004);animation:p2in .8s cubic-bezier(.2,1.5,.35,1) both,p2bob 3.2s ease-in-out infinite}
+.hero2c svg,.hero2c img{display:block;width:100%;height:auto}
+.hero2c img{border-radius:50%;border:4px solid #e3b13f;background:#fff;aspect-ratio:1/1;object-fit:cover}
+.gold .hero2c{max-width:136px;animation-delay:.55s,1.4s}.silver .hero2c{animation-delay:.35s,.9s}.bronze .hero2c{animation-delay:.45s,0s}
+@keyframes p2in{from{opacity:0;transform:translateY(-60px) scale(.6)}}
+@keyframes p2bob{50%{transform:translateY(-6px)}}
+.who2{max-width:100%;margin:4px 0 6px;padding:4px 12px;border-radius:999px;background:#28313c;color:#fff3c4;font:700 14px var(--body,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.block2{width:100%;border-radius:14px 14px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:10px;color:#28313c;transform-origin:bottom;animation:p2grow .7s cubic-bezier(.2,1.2,.4,1) both;box-shadow:inset 0 -10px 0 #0000001a,0 10px 20px -8px #0006}
+.block2 b{font:700 20px var(--display,serif)}.medal2{font-size:20px}.pts2{font:700 18px var(--display,serif)}
+.gold .block2{height:150px;background:linear-gradient(180deg,#ffe58a,#facc15 60%,#d97706);animation-delay:.2s}
+.silver .block2{height:118px;background:linear-gradient(180deg,#f1f5f9,#cbd5e1 60%,#94a3b8)}
+.bronze .block2{height:92px;background:linear-gradient(180deg,#fcd9b6,#e09a5f 60%,#b45309);animation-delay:.1s}
+@keyframes p2grow{from{transform:scaleY(0)}}
+.gold::before{content:'👑';font-size:28px;margin-bottom:-14px;z-index:1;animation:p2in .7s 1s both}
+.step2.empty .hero2c{opacity:.28;filter:grayscale(1)}.step2.empty .who2{background:#28313c66;font-weight:400;font-style:italic}
+.step2.me .who2{background:linear-gradient(90deg,#c0392b,#d68910);box-shadow:0 0 0 3px #ffd56a,0 0 16px #e3b13f}
+@media (prefers-reduced-motion:reduce){.hero2c,.block2,.gold::before{animation:none!important}}
+@media (max-width:560px){.podium2{gap:6px}.who2{font-size:12px;padding:3px 8px}.gold .block2{height:124px}.silver .block2{height:100px}.bronze .block2{height:80px}}
 </style>
 </head>
 <body>
@@ -1196,35 +1217,27 @@ function summary() {
 
 /* ============================================================ leaderboards */
 const gameOf = levelId => 'trig' + levelId.slice(1);
-function podiumSVG(top) {
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 420 236'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Podium of the top three trekkers');
-  svg.setAttribute('class', 'podium');
-  const gy = 218;
-  const slots = [{ i: 1, x: 88, h: 84, hat: TERRA, c: '#cbbfab' }, { i: 0, x: 210, h: 106, hat: MUST, c: MUST }, { i: 2, x: 332, h: 70, hat: SAGE, c: '#b9cdbf' }];
-  el('line', { x1: 8, y1: gy, x2: 412, y2: gy, stroke: INK, 'stroke-width': 3, 'stroke-linecap': 'round' }, svg);
-  slots.forEach(s => {
-    const e = top[s.i];
-    const g = el('g', {}, svg);
-    if (!e) { el('rect', { x: s.x - 54, y: gy - s.h, width: 108, height: s.h, rx: 4, fill: s.c, 'fill-opacity': .35, stroke: INK, 'stroke-opacity': .4, 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }, g); const n0 = el('text', { x: s.x, y: gy - s.h + 28, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, 'font-family': 'Fraunces, Georgia, serif', fill: INK, 'fill-opacity': .45 }, g); n0.textContent = s.i + 1; const q0 = el('text', { x: s.x, y: gy - s.h + 52, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, 'font-family': 'Atkinson Hyperlegible, Segoe UI, sans-serif', fill: INK, 'fill-opacity': .5 }, g); q0.textContent = 'Could be you'; return; }
-    el('rect', { x: s.x - 54, y: gy - s.h, width: 108, height: s.h, rx: 4, fill: s.c, stroke: INK, 'stroke-width': 2.5 }, g);
-    const num = el('text', { x: s.x, y: gy - s.h + 28, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, 'font-family': 'Fraunces, Georgia, serif', fill: INK }, g); num.textContent = s.i + 1;
-    if (s.h > 60) {
-      const nm = el('text', { x: s.x, y: gy - s.h + 48, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, 'font-family': 'Atkinson Hyperlegible, Segoe UI, sans-serif', fill: INK }, g);
-      nm.textContent = String(e.name).slice(0, 12);
-    }
-    if (s.h > 60) { const sc = el('text', { x: s.x, y: gy - s.h + 66, 'text-anchor': 'middle', 'font-size': 14, 'font-family': 'JetBrains Mono, monospace', fill: INK }, g); sc.textContent = e.score; }
-    const f = makeFigure(svg, { pack: s.i === 1 ? TERRA : SAGE, hat: s.hat });
-    const up = s.i === 0;
-    f.set({ x: s.x, y: gy - s.h, sc: 1.3, al: up ? 150 : 25, ar: up ? -150 : -25 });
-    if (!REDUCED) tween(900 + s.i * 150, u => f.set({ y: gy - s.h - 22 * Math.sin(u * Math.PI) * (1 - u) }), lin);
-    if (up) { const st = el('text', { x: s.x, y: gy - s.h - 96, 'text-anchor': 'middle', 'font-size': 24, fill: MUST, stroke: INK, 'stroke-width': .8 }, svg); st.textContent = '★'; }
+function podiumSVG(top, myId) {
+  const HEROES = [
+  '<img src="' + IMG.goat + '" alt="">',
+  '<svg viewBox="0 0 100 130" aria-hidden="true"><ellipse cx="50" cy="124" rx="28" ry="5" fill="#0002"/><rect x="30" y="64" width="40" height="42" rx="14" fill="#c0603f" stroke="#28313c" stroke-width="3"/><rect x="62" y="68" width="14" height="30" rx="6" fill="#5b7a67" stroke="#28313c" stroke-width="3"/><line x1="40" y1="106" x2="38" y2="122" stroke="#28313c" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="106" x2="62" y2="122" stroke="#28313c" stroke-width="5" stroke-linecap="round"/><line x1="31" y1="72" x2="14" y2="52" stroke="#28313c" stroke-width="5" stroke-linecap="round"/><line x1="69" y1="72" x2="86" y2="52" stroke="#28313c" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="46" r="20" fill="#f6d9b8" stroke="#28313c" stroke-width="3"/><circle cx="43" cy="44" r="3" fill="#28313c"/><circle cx="57" cy="44" r="3" fill="#28313c"/><path d="M42 54 Q50 62 58 54" fill="none" stroke="#28313c" stroke-width="3" stroke-linecap="round"/><path d="M28 36 L50 6 L72 36 Z" fill="#c0603f" stroke="#28313c" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="6" r="5" fill="#e3b13f" stroke="#28313c" stroke-width="2"/><text x="86" y="50" font-size="22" text-anchor="middle">🧭</text></svg>',
+  '<svg viewBox="0 0 100 130" aria-hidden="true"><ellipse cx="50" cy="124" rx="28" ry="5" fill="#0002"/><rect x="30" y="64" width="40" height="42" rx="14" fill="#2f7f8f" stroke="#28313c" stroke-width="3"/><rect x="24" y="68" width="14" height="30" rx="6" fill="#e3b13f" stroke="#28313c" stroke-width="3"/><line x1="40" y1="106" x2="38" y2="122" stroke="#28313c" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="106" x2="62" y2="122" stroke="#28313c" stroke-width="5" stroke-linecap="round"/><line x1="31" y1="72" x2="14" y2="84" stroke="#28313c" stroke-width="5" stroke-linecap="round"/><line x1="69" y1="72" x2="88" y2="56" stroke="#28313c" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="46" r="20" fill="#f6d9b8" stroke="#28313c" stroke-width="3"/><path d="M38 42 Q43 38 48 42 M52 42 Q57 38 62 42" fill="none" stroke="#28313c" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="56" rx="6" ry="4" fill="#28313c"/><path d="M28 34 Q50 4 72 34 Z" fill="#5b7a67" stroke="#28313c" stroke-width="3" stroke-linejoin="round"/><rect x="26" y="32" width="48" height="7" rx="3" fill="#5b7a67" stroke="#28313c" stroke-width="3"/><text x="88" y="52" font-size="22" text-anchor="middle">⛺</text></svg>'
+];
+  const PL = [{ c: 'gold', m: '🥇', n: '1st' }, { c: 'silver', m: '🥈', n: '2nd' }, { c: 'bronze', m: '🥉', n: '3rd' }];
+  const me = (getName() || '').toLowerCase();
+  const pod = html('div', { class: 'podium2', role: 'img', 'aria-label': 'Podium of the top three' }, '');
+  [1, 0, 2].forEach(i => {
+    const e = top[i], p = PL[i], col = html('div', { class: 'step2 ' + p.c + (e ? '' : ' empty') + (e && ((myId && e.id === myId) || (me && String(e.name).toLowerCase() === me)) ? ' me' : '') }, '');
+    col.innerHTML = '<div class="hero2c">' + HEROES[i] + '</div><div class="who2"></div><div class="block2"><b><span class="medal2">' + p.m + '</span> ' + p.n + '</b><span class="pts2"></span></div>';
+    col.querySelector('.who2').textContent = e ? String(e.name).slice(0, 14) : 'Awaiting a trekker';
+    col.querySelector('.pts2').textContent = e ? e.score : '';
+    pod.appendChild(col);
   });
-  return svg;
+  return pod;
 }
 function renderBoard(host, top, myId) {
   host.innerHTML = '';
-  host.appendChild(podiumSVG(top));
+  host.appendChild(podiumSVG(top, myId));
   if (!top.length) host.appendChild(html('p', { class: 'muted', style: 'text-align:center' }, 'No scores yet. Be the first on the podium!'));
   const ol = html('ol', {}, '');
   top.forEach((e, i) => {
