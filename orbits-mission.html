@@ -143,7 +143,8 @@ svg.grid{display:block;width:100%;aspect-ratio:1/1;background:#070840;border-rad
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-width:560px){.podium2{gap:6px}.who2{font-size:12px;padding:3px 8px}.gold .block2{height:124px}.silver .block2{height:100px}.bronze .block2{height:80px}}
 .pill{display:inline-block;border:2px solid var(--line);background:var(--card2);border-radius:999px;padding:7px 14px;margin:3px;font:700 14px var(--display)}
-.pill.sel{border-color:var(--teal);background:#22e6d02e}
+.pill.wrong{border-color:var(--bad);background:#ff6b6b33;opacity:.6;text-decoration:line-through}.pill.right{border-color:var(--good);background:#3ddc8433}.pill:disabled:not(.wrong):not(.sel){opacity:.4}
+.pill.sel{border-color:var(--teal);background:#22e6d02e}.pill.sel.right{border-color:var(--good);background:#3ddc8433}
 .moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .moves .opt{font-size:14px;padding:9px}
 .timer{font:700 17px var(--display);color:var(--orange)}
@@ -602,9 +603,24 @@ KINDS.id = q => {
 function descPanel(q) {
   const sel = Z.sel = { type: null, a: 0, b: 0, ax: null, k: 1, c: [0, 0], dir: null, ang: null, kf: null };
   const box = $('#qbox');
-  box.innerHTML = '<h3>' + (q.coord ? 'Describe it exactly' : 'Describe it exactly') + '</h3><div id="types">' + TYPES.map(t => '<button class="pill" data-t="' + t.id + '">' + t.ic + ' ' + t.name + '</button>').join('') + '</div><div id="det" class="muted" style="margin-top:8px">Pick the transformation first.</div><div class="row"><button class="btn" id="chk">Check</button></div>';
-  $$('.pill', $('#types')).forEach(b => b.addEventListener('click', () => { if (Z.locked) return; $$('.pill', $('#types')).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel.type = b.dataset.t; detail(q, sel); }));
-  $('#chk').addEventListener('click', () => { if (!sel.type) { say('Pick the type of transformation first.'); return; } submit(descCheck(q, sel)); });
+  box.innerHTML = '<h3>' + (q.coord ? 'Describe it exactly' : 'Describe it exactly') + '</h3><div id="types">' + TYPES.map(t => '<button class="pill" data-t="' + t.id + '">' + t.ic + ' ' + t.name + '</button>').join('') + '</div><div id="det" class="muted" style="margin-top:8px">Step 1: pick which transformation it is. The details unlock once you get it right.</div><div class="row"><button class="btn" id="chk">Check</button></div>';
+  const chk = $('#chk'); chk.disabled = true; let wrongs = 0;
+  $$('.pill', $('#types')).forEach(b => b.addEventListener('click', () => {
+    if (Z.locked || sel.type) return;
+    const fb = $('#fb');
+    if (b.dataset.t !== q.tr.t) {
+      wrongs++; b.classList.add('wrong'); b.disabled = true;
+      if (Z.attempt === 1) Z.attempt = 2;
+      fb.className = 'fb show bad'; fb.innerHTML = '<b>That is not the right type.</b> ' + (wrongs > 1 ? 'Wrong again. ' + hintFor(q.tr) : 'Look at the picture again and try another one.');
+      say(wrongs > 1 ? 'Wrong type again. Read the hint and try once more.' : 'Not that one. Have another look and try again.'); flash('#ff6b6b');
+      $('#qbox').classList.remove('shake'); void $('#qbox').offsetWidth; $('#qbox').classList.add('shake');
+      return;
+    }
+    $$('.pill', $('#types')).forEach(x => { x.classList.remove('sel'); if (x !== b) x.disabled = true; }); b.classList.add('sel', 'right'); sel.type = b.dataset.t;
+    fb.className = 'fb'; fb.innerHTML = ''; say('Yes, that is the type! Now say exactly what happened.');
+    chk.disabled = false; detail(q, sel);
+  }));
+  chk.addEventListener('click', () => { if (!sel.type) { say('Pick the type of transformation first.'); return; } submit(descCheck(q, sel)); });
 }
 function stp(id, label, v) { return '<div class="stp"><span class="l">' + label + '</span><button data-id="' + id + '" data-d="-1" aria-label="decrease">\u2212</button><output id="o_' + id + '">' + fmt(v) + '</output><button data-id="' + id + '" data-d="1" aria-label="increase">+</button></div>'; }
 function bindStp(root, sel, onchg) {
