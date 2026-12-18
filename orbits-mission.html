@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit's Mission | Transformation Geometry</title>
+<style>
+:root{
+  --bg1:#000026;--bg2:#291547;--teal:#19f0d2;--orange:#ff7700;--gold:#ffd200;--white:#ffffff;--ink:#0e1740;
+  --card:rgba(120,90,200,.14);--card2:rgba(255,255,255,.12);--line:rgba(255,255,255,.18);
+  --good:#3ddc84;--bad:#ff6b6b;--obj:#4aa8ff;--img:#ff7700;
+  --display:'Trebuchet MS','Segoe UI',Verdana,sans-serif;--body:'Segoe UI','Trebuchet MS',Verdana,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000026}
+body{font-family:var(--body);color:var(--white);min-height:100vh;
+  background:radial-gradient(circle at 18% 8%,#3a1d6e 0,transparent 42%),radial-gradient(circle at 88% 70%,#12385a 0,transparent 38%),linear-gradient(180deg,#000026,#1a0e3a 55%,#291547);
+  background-attachment:fixed}
+body::after{content:'';position:fixed;left:-20%;right:-20%;bottom:0;height:46vh;pointer-events:none;opacity:.35;transform:perspective(320px) rotateX(58deg);transform-origin:bottom;background-image:linear-gradient(#19f0d2 1px,transparent 1px),linear-gradient(90deg,#19f0d2 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 90%);mask-image:linear-gradient(to top,#000 10%,transparent 90%)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.7;
+  background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 33% 72%,#fff8,transparent),radial-gradient(2px 2px at 64% 12%,#fffb,transparent),radial-gradient(1px 1px at 78% 55%,#fff8,transparent),radial-gradient(1.5px 1.5px at 91% 30%,#fff9,transparent),radial-gradient(1px 1px at 47% 40%,#fff6,transparent),radial-gradient(1.5px 1.5px at 6% 88%,#fff8,transparent),radial-gradient(1px 1px at 55% 92%,#fff7,transparent)}
+#app{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:14px 16px 60px}
+h1,h2,h3{font-family:var(--display);margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.muted{color:#b9c4ee}
+.hero{display:flex;align-items:center;gap:16px;margin:8px 0 14px}
+.hero .orbit{width:110px;flex:none;animation:bob 3.4s ease-in-out infinite}
+.logo{display:block;width:100%;max-width:460px;height:auto;filter:drop-shadow(0 4px 14px #19f0d244)}
+.logo text{font-family:'Arial Black','Trebuchet MS',Impact,sans-serif;font-weight:900;paint-order:stroke;stroke-linejoin:round}
+.hero p{margin:2px 0 0;color:#d8def8}
+.hero .orbit{filter:drop-shadow(0 0 16px #19f0d255)}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.panel{background:linear-gradient(160deg,rgba(80,50,150,.28),rgba(10,10,60,.55));border:1.5px solid #5b3fa8;border-radius:18px;padding:16px;backdrop-filter:blur(3px)}
+.namecard{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.namecard input{flex:1;min-width:180px;padding:11px 14px;border-radius:12px;border:2px solid var(--teal);background:#05062f;color:var(--white);font:600 17px var(--body)}
+.btn{position:relative;background:linear-gradient(180deg,#ffa347 0%,#ff7700 55%,#e05d00 100%);color:#fff;text-shadow:0 1px 0 #8a3a00;border:2px solid #ffb86b;border-radius:999px;padding:11px 24px;font:800 16px var(--display);letter-spacing:.6px;text-transform:uppercase;box-shadow:0 4px 0 #a34700,0 0 18px #ff770066,inset 0 2px 0 #ffffff66}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #a34700,inset 0 2px 0 #ffffff66}
+.btn.teal{background:linear-gradient(180deg,#7ffbe6 0%,#19f0d2 50%,#0bb8a6 100%);color:#fff;text-shadow:0 1px 0 #05665c;border-color:#b8fff3;box-shadow:0 4px 0 #0a7d70,0 0 18px #19f0d266,inset 0 2px 0 #ffffff88}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.ghost{background:rgba(25,240,210,.1);border:1.5px solid #19f0d288;border-radius:999px;padding:8px 16px;font-weight:700}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 18px}
+@media(max-width:800px){.levels{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.levels{grid-template-columns:repeat(2,1fr);gap:16px 10px}.lv{padding:7px 7px 9px}.lv h3{font-size:12px}.lv p{font-size:11px}.lv .stars{font-size:16px}.lv .num{width:24px;height:24px;font-size:13px;left:12px;top:12px}.hero{flex-wrap:wrap;justify-content:center;text-align:center}.hero .orbit{width:84px}}
+.lv{position:relative;text-align:center;background:#f6f3ee;border:0;border-radius:6px;padding:10px 10px 12px;min-height:0;color:#1a1238;transition:transform .15s;box-shadow:0 10px 22px -8px #000c,0 0 0 1px #fff3;transform:rotate(var(--r,0deg))}
+.lv:nth-child(3n+1){--r:-1.6deg}.lv:nth-child(3n+2){--r:1.2deg}.lv:nth-child(3n){--r:-.7deg}
+.lv:hover{transform:translateY(-4px) rotate(0deg) scale(1.02);box-shadow:0 16px 26px -8px #000d,0 0 22px #19f0d255}
+.lv::before{content:'';position:absolute;left:50%;top:-9px;width:64px;height:18px;margin-left:-32px;background:#e8dcb8cc;transform:rotate(-2deg);box-shadow:0 1px 2px #0004}
+.lv .pic{display:block;border-radius:3px;overflow:hidden;background:#1a0f4a;aspect-ratio:1.18/1;border:1px solid #0003}
+.lv .pic svg{display:block;width:100%;height:100%}
+.lv .num{position:absolute;left:18px;top:18px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#032a26;font:900 16px var(--display);box-shadow:0 0 10px #19f0d2aa}
+.lv h3{margin:9px 0 1px;font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:#1a1238}
+.lv p{margin:0;color:#4a4470;font-size:13px}
+.lv .stars{display:block;margin-top:3px;font-size:19px;letter-spacing:2px;color:#f5a800}
+.lv .best{display:block;margin-top:1px;font:800 12px var(--display);color:#0b8f7f}
+.lv.lab{background:#fff3e6}
+.needname .lv{opacity:.4;pointer-events:none;filter:saturate(.5)}
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
+.topbar .lvlname{flex:1;font:700 18px var(--display);min-width:150px}
+.score{font:700 17px var(--display);color:var(--teal)}
+.prog{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.prog i{width:26px;height:8px;border-radius:5px;background:#ffffff25}
+.prog i.ok{background:var(--good)}.prog i.bad{background:var(--bad)}.prog i.now{background:var(--teal);box-shadow:0 0 10px var(--teal)}
+.stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:1fr}}
+.gridwrap{background:#04052e;border:2px solid #5b3fa8;border-radius:16px;padding:8px;box-shadow:0 0 30px #22e6d022}
+svg.grid{display:block;width:100%;aspect-ratio:1/1;background:#070840;border-radius:10px;touch-action:manipulation}
+.gl{stroke:#ffffff22;stroke-width:.03}.ax{stroke:#9fb2ff;stroke-width:.07}
+.tk{fill:#9fb2ff;font:.55px var(--body);text-anchor:middle}
+.obj{fill:#4aa8ff55;stroke:var(--obj);stroke-width:.1;stroke-linejoin:round}
+.img{fill:#ff9a3c55;stroke:var(--img);stroke-width:.1;stroke-linejoin:round}
+.cand{fill:#ffffff18;stroke:#ffffff;stroke-width:.08;stroke-linejoin:round}
+.ghost-p{fill:#22e6d033;stroke:var(--teal);stroke-width:.1;stroke-dasharray:.25 .2;stroke-linejoin:round}
+.target{fill:none;stroke:var(--orange);stroke-width:.14;stroke-dasharray:.35 .25;stroke-linejoin:round}
+.lab-o{fill:#bfe0ff;font:700 .65px var(--display);text-anchor:middle;dominant-baseline:central}
+.lab-i{fill:#ffd9b0;font:700 .65px var(--display);text-anchor:middle;dominant-baseline:central}
+.helper{stroke:#22e6d0;stroke-width:.06;stroke-dasharray:.2 .18;fill:none}
+.mirror{stroke:#ffe066;stroke-width:.09;stroke-dasharray:.3 .2}
+.mark{fill:#22e6d0;stroke:#fff;stroke-width:.06}
+.cen{fill:#ffe066;stroke:#fff;stroke-width:.06}
+.cap{fill:#ffe066;font:700 .6px var(--display)}
+.side{display:flex;flex-direction:column;gap:12px}
+.guide{display:flex;gap:10px;align-items:flex-start}
+.guide .orbit{width:74px;flex:none;animation:bob 3.4s ease-in-out infinite}
+.bubble{position:relative;background:#fff;color:var(--ink);border-radius:14px;padding:10px 13px;font-size:15px;line-height:1.35;flex:1}
+.bubble::before{content:'';position:absolute;left:-8px;top:18px;border:8px solid transparent;border-right-color:#f4f7ff;border-left:0}
+.qbox h3{font-size:19px;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.opt{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:10px 10px;text-align:left;font:700 15px var(--display)}
+.opt:hover{border-color:var(--teal)}
+.opt.sel{border-color:var(--teal);background:#22e6d02e;box-shadow:0 0 14px #22e6d044}
+.opt.right{border-color:var(--good);background:#3ddc8433}
+.opt.wrong{border-color:var(--bad);background:#ff6b6b33}
+.opt small{display:block;font:400 12px var(--body);color:#c6d0f5;margin-top:2px}
+.stp{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.stp span.l{min-width:130px;color:#c6d0f5;font-size:14px}
+.stp button{width:36px;height:36px;border-radius:10px;border:2px solid var(--line);background:var(--card2);font:700 20px var(--display)}
+.stp output{min-width:44px;text-align:center;font:700 20px var(--display);color:var(--teal)}
+.num-in{width:70px;padding:8px;border-radius:10px;border:2px solid var(--teal);background:#05062f;color:var(--white);font:700 18px var(--display);text-align:center}
+.vec{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;padding:0 6px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:6px;line-height:1.05;font:700 .95em var(--display)}
+.vec i{font-style:normal}
+.fb{min-height:46px;border-radius:14px;padding:10px 13px;font-size:15px;line-height:1.4;display:none}
+.fb.show{display:block}.fb.good{background:#3ddc8426;border:1px solid var(--good)}.fb.bad{background:#ff6b6b26;border:1px solid var(--bad)}
+.fb b{font-family:var(--display)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.tbl{width:100%;border-collapse:collapse;font:700 20px var(--display)}
+.tbl td,.tbl th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center}
+.tbl th{font-size:14px;color:#c6d0f5}
+.tbl .arrow{color:var(--teal)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#22e6d022;border:1px solid var(--teal);border-radius:999px;padding:3px 10px;font-size:13px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.results{text-align:center;padding:22px 14px}
+.results .big{font:800 54px var(--display);color:var(--teal);text-shadow:0 0 20px #22e6d066}
+.results .st{font-size:46px;letter-spacing:6px;margin:6px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font:700 14px var(--display)}
+.tab.on{background:var(--teal);color:#032a26;border-color:var(--teal)}
+.board ol{list-style:none;margin:12px 0 0;padding:0}
+.board li{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;background:var(--card);margin-bottom:5px}
+.board li .pos{width:26px;height:26px;border-radius:50%;background:var(--teal);color:#032a26;display:grid;place-items:center;font:800 14px var(--display)}
+.board li .nm{flex:1;font-weight:600}.board li .sc{font:700 16px var(--display);color:var(--teal)}
+.board li.me{outline:2px solid var(--orange)}
+/* podium */
+.podium2{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:14px auto 6px;max-width:560px;padding-top:6px}
+.step2{flex:1;max-width:180px;display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}
+.hero2c{width:88%;max-width:118px;filter:drop-shadow(0 8px 6px #0006);animation:p2in .8s cubic-bezier(.2,1.5,.35,1) both,p2bob 3.2s ease-in-out infinite}
+.hero2c svg{display:block;width:100%;height:auto}
+.gold .hero2c{max-width:136px;animation-delay:.55s,1.4s}.silver .hero2c{animation-delay:.35s,.9s}.bronze .hero2c{animation-delay:.45s,0s}
+@keyframes p2in{from{opacity:0;transform:translateY(-60px) scale(.6)}}
+@keyframes p2bob{50%{transform:translateY(-6px)}}
+.who2{max-width:100%;margin:4px 0 6px;padding:4px 12px;border-radius:999px;background:#101a4d;border:1px solid var(--teal);color:#d8fffa;font:700 14px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.block2{width:100%;border-radius:14px 14px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:10px;color:#1c1300;transform-origin:bottom;animation:p2grow .7s cubic-bezier(.2,1.2,.4,1) both;box-shadow:inset 0 -10px 0 #0000001a,0 10px 20px -8px #0008}
+.block2 b{font:700 20px var(--display)}.pts2{font:700 18px var(--display)}
+.gold .block2{height:150px;background:linear-gradient(180deg,#ffe58a,#facc15 60%,#d97706);animation-delay:.2s}
+.silver .block2{height:118px;background:linear-gradient(180deg,#f1f5f9,#cbd5e1 60%,#94a3b8)}
+.bronze .block2{height:92px;background:linear-gradient(180deg,#fcd9b6,#e09a5f 60%,#b45309);animation-delay:.1s}
+@keyframes p2grow{from{transform:scaleY(0)}}
+.gold::before{content:'\1F451';font-size:28px;margin-bottom:-14px;z-index:1;animation:p2in .7s 1s both}
+.step2.empty .hero2c{opacity:.3;filter:grayscale(1)}.step2.empty .who2{border-color:#ffffff33;color:#9fb2ff;font-weight:400;font-style:italic}
+.step2.me .who2{background:linear-gradient(90deg,#ff9a3c,#ffd166);color:#2a1500;box-shadow:0 0 16px #ffd166}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:560px){.podium2{gap:6px}.who2{font-size:12px;padding:3px 8px}.gold .block2{height:124px}.silver .block2{height:100px}.bronze .block2{height:80px}}
+.pill{display:inline-block;border:2px solid var(--line);background:var(--card2);border-radius:999px;padding:7px 14px;margin:3px;font:700 14px var(--display)}
+.pill.sel{border-color:var(--teal);background:#22e6d02e}
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.moves .opt{font-size:14px;padding:9px}
+.timer{font:700 17px var(--display);color:var(--orange)}
+select,.sel-in{padding:9px;border-radius:10px;background:#05062f;color:var(--white);border:2px solid var(--teal);font:600 15px var(--body)}
+.cmd{flex:1;min-width:160px;padding:9px 12px;border-radius:10px;border:2px solid var(--orange);background:#05062f;color:var(--white);font:600 15px var(--body)}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:50;animation:fl .5s forwards}
+@keyframes fl{from{opacity:.4}to{opacity:0}}
+.spark{position:absolute;pointer-events:none;font-size:22px;animation:sp 1s forwards}
+@keyframes sp{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyEBen_UnXLC1pv-bz1oqSr3peamblHtT52kEP11l1-L1gzw4MSedELoTeo5iJQf2x1/exec';
+const NAME_KEY = 'orbitsMission.name', BEST_KEY = NAME_KEY + '.best', STAR_KEY = NAME_KEY + '.stars';
+const ROBOTS=[
+`<svg viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="143" rx="26" ry="4.5" fill="#19f0d2" opacity=".35"/><ellipse cx="60" cy="143" rx="14" ry="2.6" fill="#19f0d2" opacity=".8"/><path d="M50 127L60 141L70 127Z" fill="#ffe066" stroke="#0a0e33" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 127L60 136L66 127Z" fill="#fff" stroke="#0a0e33" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/><rect x="40" y="82" width="40" height="46" rx="19" fill="#fff6c4" stroke="#0a0e33" stroke-width="2.4"/><rect x="44" y="108" width="32" height="18" rx="9" fill="#ffb400" stroke="#0a0e33" stroke-width="2.2"/><rect x="51" y="92" width="18" height="12" rx="5" fill="#0a1038" stroke="#0a0e33" stroke-width="2"/><path d="M55 98H65" fill="none" stroke="#19f0d2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M41 94L25 112" fill="none" stroke="#0a0e33" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M41 94L25 112" fill="none" stroke="#fff6c4" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="25" cy="112" r="5" fill="#8d9bbd" stroke="#0a0e33" stroke-width="2.2"/><path d="M79 94L100 60" fill="none" stroke="#0a0e33" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M79 94L100 60" fill="none" stroke="#fff6c4" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="100" cy="60" r="5" fill="#ffd447" stroke="#0a0e33" stroke-width="2.2"/><g transform="translate(30,-16) scale(.8)"><path d="M86 38H106V50Q106 62 96 64Q86 62 86 50Z" fill="#ffd447" stroke="#0a0e33" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M86 41Q76 41 78 50Q80 56 87 55M106 41Q116 41 114 50Q112 56 105 55" fill="none" stroke="#0a0e33" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="92" y="64" width="8" height="5" rx="1" fill="#d9981a" stroke="#0a0e33" stroke-width="1.8"/><path d="M96.0 45.0 L97.3 48.2 L100.8 48.5 L98.1 50.7 L98.9 54.0 L96.0 52.2 L93.1 54.0 L93.9 50.7 L91.2 48.5 L94.7 48.2Z" fill="#fff" stroke="#0a0e33" stroke-width="1.4" stroke-linejoin="round"/></g><rect x="28" y="22" width="64" height="56" rx="24" fill="#fff6c4" stroke="#0a0e33" stroke-width="2.4"/><rect x="35" y="33" width="50" height="36" rx="16" fill="#0a1038" stroke="#0a0e33" stroke-width="2.4"/><path d="M41 53Q47 43 53 53" fill="none" stroke="#19f0d2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/><path d="M41 53Q47 43 53 53" fill="none" stroke="#19f0d2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M67 53Q73 43 79 53" fill="none" stroke="#19f0d2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/><path d="M67 53Q73 43 79 53" fill="none" stroke="#19f0d2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M52 59Q60 66 68 59" fill="none" stroke="#19f0d2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.25"/><path d="M52 59Q60 66 68 59" fill="none" stroke="#19f0d2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><ellipse cx="44" cy="39" rx="5" ry="2.2" fill="#fff" opacity=".25"/><rect x="19" y="40" width="12" height="22" rx="5" fill="#ffb400" stroke="#0a0e33" stroke-width="2.4"/><rect x="89" y="40" width="12" height="22" rx="5" fill="#ffb400" stroke="#0a0e33" stroke-width="2.4"/><circle cx="25" cy="51" r="2.6" fill="#19f0d2" stroke="#0a0e33" stroke-width="1.2"/><circle cx="95" cy="51" r="2.6" fill="#19f0d2" stroke="#0a0e33" stroke-width="1.2"/><path d="M44 25Q60 19 76 25" fill="#ffb400" stroke="#0a0e33" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 22V11" fill="none" stroke="#8d9bbd" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="60" cy="8" r="5.5" fill="#19f0d2" stroke="#0a0e33" stroke-width="2.4"/><circle cx="58.4" cy="6.4" r="1.6" fill="#fff"/></svg>`,
+`<svg viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="143" rx="26" ry="4.5" fill="#19f0d2" opacity=".35"/><ellipse cx="60" cy="143" rx="14" ry="2.6" fill="#19f0d2" opacity=".8"/><path d="M50 127L60 141L70 127Z" fill="#ffe066" stroke="#0a0e33" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 127L60 136L66 127Z" fill="#fff" stroke="#0a0e33" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/><rect x="40" y="82" width="40" height="46" rx="19" fill="#e6ecf7" stroke="#0a0e33" stroke-width="2.4"/><rect x="44" y="108" width="32" height="18" rx="9" fill="#7d8db3" stroke="#0a0e33" stroke-width="2.2"/><rect x="51" y="92" width="18" height="12" rx="5" fill="#0a1038" stroke="#0a0e33" stroke-width="2"/><path d="M55 98H65" fill="none" stroke="#19f0d2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M41 94L25 112" fill="none" stroke="#0a0e33" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M41 94L25 112" fill="none" stroke="#e6ecf7" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="25" cy="112" r="5" fill="#8d9bbd" stroke="#0a0e33" stroke-width="2.2"/><path d="M79 94L95 112" fill="none" stroke="#0a0e33" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M79 94L95 112" fill="none" stroke="#e6ecf7" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="95" cy="112" r="5" fill="#8d9bbd" stroke="#0a0e33" stroke-width="2.2"/><rect x="28" y="22" width="64" height="56" rx="24" fill="#e6ecf7" stroke="#0a0e33" stroke-width="2.4"/><rect x="35" y="33" width="50" height="36" rx="16" fill="#0a1038" stroke="#0a0e33" stroke-width="2.4"/><path d="M41 53Q47 43 53 53" fill="none" stroke="#19f0d2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/><path d="M41 53Q47 43 53 53" fill="none" stroke="#19f0d2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M67 53Q73 43 79 53" fill="none" stroke="#19f0d2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/><path d="M67 53Q73 43 79 53" fill="none" stroke="#19f0d2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M52 59Q60 66 68 59" fill="none" stroke="#19f0d2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.25"/><path d="M52 59Q60 66 68 59" fill="none" stroke="#19f0d2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><ellipse cx="44" cy="39" rx="5" ry="2.2" fill="#fff" opacity=".25"/><rect x="19" y="40" width="12" height="22" rx="5" fill="#7d8db3" stroke="#0a0e33" stroke-width="2.4"/><rect x="89" y="40" width="12" height="22" rx="5" fill="#7d8db3" stroke="#0a0e33" stroke-width="2.4"/><circle cx="25" cy="51" r="2.6" fill="#19f0d2" stroke="#0a0e33" stroke-width="1.2"/><circle cx="95" cy="51" r="2.6" fill="#19f0d2" stroke="#0a0e33" stroke-width="1.2"/><path d="M44 25Q60 19 76 25" fill="#7d8db3" stroke="#0a0e33" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 22V11" fill="none" stroke="#8d9bbd" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="60" cy="8" r="5.5" fill="#19f0d2" stroke="#0a0e33" stroke-width="2.4"/><circle cx="58.4" cy="6.4" r="1.6" fill="#fff"/></svg>`,
+`<svg viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="143" rx="26" ry="4.5" fill="#19f0d2" opacity=".35"/><ellipse cx="60" cy="143" rx="14" ry="2.6" fill="#19f0d2" opacity=".8"/><path d="M50 127L60 141L70 127Z" fill="#ffe066" stroke="#0a0e33" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 127L60 136L66 127Z" fill="#fff" stroke="#0a0e33" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/><rect x="40" y="82" width="40" height="46" rx="19" fill="#f6d2ad" stroke="#0a0e33" stroke-width="2.4"/><rect x="44" y="108" width="32" height="18" rx="9" fill="#c8691e" stroke="#0a0e33" stroke-width="2.2"/><rect x="51" y="92" width="18" height="12" rx="5" fill="#0a1038" stroke="#0a0e33" stroke-width="2"/><path d="M55 98H65" fill="none" stroke="#19f0d2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M41 94L25 112" fill="none" stroke="#0a0e33" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M41 94L25 112" fill="none" stroke="#f6d2ad" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="25" cy="112" r="5" fill="#8d9bbd" stroke="#0a0e33" stroke-width="2.2"/><path d="M79 94L95 112" fill="none" stroke="#0a0e33" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M79 94L95 112" fill="none" stroke="#f6d2ad" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="95" cy="112" r="5" fill="#8d9bbd" stroke="#0a0e33" stroke-width="2.2"/><rect x="28" y="22" width="64" height="56" rx="24" fill="#f6d2ad" stroke="#0a0e33" stroke-width="2.4"/><rect x="35" y="33" width="50" height="36" rx="16" fill="#0a1038" stroke="#0a0e33" stroke-width="2.4"/><path d="M41 53Q47 43 53 53" fill="none" stroke="#19f0d2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/><path d="M41 53Q47 43 53 53" fill="none" stroke="#19f0d2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M67 53Q73 43 79 53" fill="none" stroke="#19f0d2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/><path d="M67 53Q73 43 79 53" fill="none" stroke="#19f0d2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M52 59Q60 66 68 59" fill="none" stroke="#19f0d2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.25"/><path d="M52 59Q60 66 68 59" fill="none" stroke="#19f0d2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><ellipse cx="44" cy="39" rx="5" ry="2.2" fill="#fff" opacity=".25"/><rect x="19" y="40" width="12" height="22" rx="5" fill="#c8691e" stroke="#0a0e33" stroke-width="2.4"/><rect x="89" y="40" width="12" height="22" rx="5" fill="#c8691e" stroke="#0a0e33" stroke-width="2.4"/><circle cx="25" cy="51" r="2.6" fill="#19f0d2" stroke="#0a0e33" stroke-width="1.2"/><circle cx="95" cy="51" r="2.6" fill="#19f0d2" stroke="#0a0e33" stroke-width="1.2"/><path d="M44 25Q60 19 76 25" fill="#c8691e" stroke="#0a0e33" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 22V11" fill="none" stroke="#8d9bbd" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="60" cy="8" r="5.5" fill="#19f0d2" stroke="#0a0e33" stroke-width="2.4"/><circle cx="58.4" cy="6.4" r="1.6" fill="#fff"/></svg>`
+];
+const ORBIT=`<svg viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="143" rx="26" ry="4.5" fill="#19f0d2" opacity=".35"/><ellipse cx="60" cy="143" rx="14" ry="2.6" fill="#19f0d2" opacity=".8"/><path d="M50 127L60 141L70 127Z" fill="#ffe066" stroke="#0a0e33" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 127L60 136L66 127Z" fill="#fff" stroke="#0a0e33" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/><rect x="40" y="82" width="40" height="46" rx="19" fill="#ffffff" stroke="#0a0e33" stroke-width="2.4"/><rect x="44" y="108" width="32" height="18" rx="9" fill="#ff7700" stroke="#0a0e33" stroke-width="2.2"/><rect x="51" y="92" width="18" height="12" rx="5" fill="#0a1038" stroke="#0a0e33" stroke-width="2"/><path d="M55 98H65" fill="none" stroke="#19f0d2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M41 94L25 112" fill="none" stroke="#0a0e33" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M41 94L25 112" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="25" cy="112" r="5" fill="#8d9bbd" stroke="#0a0e33" stroke-width="2.2"/><path d="M79 94L100 66" fill="none" stroke="#0a0e33" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M79 94L100 66" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="100" cy="66" r="5" fill="#8d9bbd" stroke="#0a0e33" stroke-width="2.2"/><path d="M104 60Q110 56 107 50M109 65Q116 61 113 53" fill="none" stroke="#19f0d2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><rect x="28" y="22" width="64" height="56" rx="24" fill="#ffffff" stroke="#0a0e33" stroke-width="2.4"/><rect x="35" y="33" width="50" height="36" rx="16" fill="#0a1038" stroke="#0a0e33" stroke-width="2.4"/><path d="M41 53Q47 43 53 53" fill="none" stroke="#19f0d2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/><path d="M41 53Q47 43 53 53" fill="none" stroke="#19f0d2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M67 53Q73 43 79 53" fill="none" stroke="#19f0d2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/><path d="M67 53Q73 43 79 53" fill="none" stroke="#19f0d2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M52 59Q60 66 68 59" fill="none" stroke="#19f0d2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.25"/><path d="M52 59Q60 66 68 59" fill="none" stroke="#19f0d2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><ellipse cx="44" cy="39" rx="5" ry="2.2" fill="#fff" opacity=".25"/><rect x="19" y="40" width="12" height="22" rx="5" fill="#ff7700" stroke="#0a0e33" stroke-width="2.4"/><rect x="89" y="40" width="12" height="22" rx="5" fill="#ff7700" stroke="#0a0e33" stroke-width="2.4"/><circle cx="25" cy="51" r="2.6" fill="#19f0d2" stroke="#0a0e33" stroke-width="1.2"/><circle cx="95" cy="51" r="2.6" fill="#19f0d2" stroke="#0a0e33" stroke-width="1.2"/><path d="M44 25Q60 19 76 25" fill="#ff7700" stroke="#0a0e33" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 22V11" fill="none" stroke="#8d9bbd" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="60" cy="8" r="5.5" fill="#19f0d2" stroke="#0a0e33" stroke-width="2.4"/><circle cx="58.4" cy="6.4" r="1.6" fill="#fff"/></svg>`;
+
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const app = $('#app');
+const html = (tag, attrs, inner) => { const e = document.createElement(tag); Object.keys(attrs || {}).forEach(k => e.setAttribute(k, attrs[k])); e.innerHTML = inner || ''; return e; };
+
+/* ---------------- leaderboard ---------------- */
+async function lbGet(game) { const r = await fetch(SCRIPT_URL + '?game=' + encodeURIComponent(game)); const j = await r.json(); return j.top || []; }
+async function lbPost(game, name, score) { const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ game, name, score }) }); return r.json(); }
+function getName() { try { return (localStorage.getItem(NAME_KEY) || '').trim(); } catch (e) { return ''; } }
+function setName(n) { try { localStorage.setItem(NAME_KEY, n); } catch (e) { /* ignore */ } }
+function loadJ(k) { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } }
+function saveJ(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+const bests = () => loadJ(BEST_KEY), starsOf = () => loadJ(STAR_KEY);
+const myTotal = () => { const b = bests(); return Object.keys(b).reduce((s, k) => s + b[k], 0); };
+const ALL_GAME = 'orbAll', GAMEOF = n => 'orb' + n;
+async function recordScore(n, score, stars) {
+  const b = bests(), st = starsOf(), isBest = !(n in b) || score > b[n];
+  if (isBest) { b[n] = score; saveJ(BEST_KEY, b); }
+  if (stars > (st[n] || 0)) { st[n] = stars; saveJ(STAR_KEY, st); }
+  const nm = getName(), out = { isBest };
+  if (!nm || !SCRIPT_URL) return out;
+  try { if (isBest) out.lvl = await lbPost(GAMEOF(n), nm, score); } catch (e) { /* ignore */ }
+  try { out.tot = await lbPost(ALL_GAME, nm, myTotal()); } catch (e) { /* ignore */ }
+  return out;
+}
+
+/* ---------------- podium ---------------- */
+function podium(top, myId) {
+  const PL = [{ c: 'gold', m: '\u{1F947}', n: '1st' }, { c: 'silver', m: '\u{1F948}', n: '2nd' }, { c: 'bronze', m: '\u{1F949}', n: '3rd' }];
+  const me = (getName() || '').toLowerCase();
+  const pod = html('div', { class: 'podium2', role: 'img', 'aria-label': 'Podium of the top three' }, '');
+  [1, 0, 2].forEach(i => {
+    const e = top[i], p = PL[i];
+    const col = html('div', { class: 'step2 ' + p.c + (e ? '' : ' empty') + (e && ((myId && e.id === myId) || (me && String(e.name).toLowerCase() === me)) ? ' me' : '') }, '');
+    col.innerHTML = '<div class="hero2c">' + ROBOTS[i] + '</div><div class="who2"></div><div class="block2"><b>' + p.m + ' ' + p.n + '</b><span class="pts2"></span></div>';
+    col.querySelector('.who2').textContent = e ? String(e.name).slice(0, 14) : 'Awaiting a pilot';
+    col.querySelector('.pts2').textContent = e ? e.score : '';
+    pod.appendChild(col);
+  });
+  return pod;
+}
+function renderBoard(host, top, myId) {
+  host.innerHTML = '';
+  host.appendChild(podium(top, myId));
+  if (!top.length) host.appendChild(html('p', { class: 'muted', style: 'text-align:center' }, 'No scores yet. Be the first on the podium!'));
+  const ol = html('ol', {}, '');
+  top.forEach((e, i) => ol.appendChild(html('li', { class: (e.id === myId || (getName() && String(e.name).toLowerCase() === getName().toLowerCase())) ? 'me' : '' }, '<span class="pos">' + (i + 1) + '</span><span class="nm">' + esc(e.name) + '</span><span class="sc">' + e.score + '</span>')));
+  host.appendChild(ol);
+}
+function noBoard(h, msg) { h.innerHTML = ''; h.appendChild(podium([], null)); h.appendChild(html('p', { class: 'muted', style: 'text-align:center' }, msg)); }
+function boardInto(host, game, preset) {
+  if (!SCRIPT_URL || /TESTONLY/.test(SCRIPT_URL) && false) { noBoard(host, 'The class leaderboard is switched off in this preview.'); return; }
+  if (preset) { renderBoard(host, preset.top || [], preset.id); return; }
+  noBoard(host, 'Loading the podium...');
+  lbGet(game).then(top => renderBoard(host, top, null)).catch(() => noBoard(host, 'Could not reach the leaderboard just now.'));
+}
+
+/* ---------------- geometry ---------------- */
+const nz = v => { v = Math.round(v * 1e6) / 1e6; return v === 0 ? 0 : v; };
+const rotP = (p, c, deg) => { const a = deg * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), dx = p[0] - c[0], dy = p[1] - c[1]; return [nz(c[0] + dx * co - dy * si), nz(c[1] + dx * si + dy * co)]; };
+function apply(tr, p) {
+  switch (tr.t) {
+    case 'trans': return [p[0] + tr.a, p[1] + tr.b];
+    case 'axial':
+      switch (tr.ax) {
+        case 'xaxis': return [p[0], nz(-p[1])];
+        case 'yaxis': return [nz(-p[0]), p[1]];
+        case 'vline': return [2 * tr.k - p[0], p[1]];
+        case 'hline': return [p[0], 2 * tr.k - p[1]];
+        default: return [p[1], p[0]];
+      }
+    case 'central': return [2 * tr.c[0] - p[0], 2 * tr.c[1] - p[1]];
+    case 'rot': return rotP(p, tr.c, tr.deg);
+    default: return [nz(tr.c[0] + tr.k * (p[0] - tr.c[0])), nz(tr.c[1] + tr.k * (p[1] - tr.c[1]))];
+  }
+}
+function interp(tr, p, t) {
+  if (tr.t === 'trans') return [p[0] + t * tr.a, p[1] + t * tr.b];
+  if (tr.t === 'axial') { const q = apply(tr, p), f = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; return [f[0] + (p[0] - f[0]) * (1 - 2 * t), f[1] + (p[1] - f[1]) * (1 - 2 * t)]; }
+  if (tr.t === 'central') return rotP(p, tr.c, 180 * t);
+  if (tr.t === 'rot') return rotP(p, tr.c, tr.deg * t);
+  return [tr.c[0] + (1 + t * (tr.k - 1)) * (p[0] - tr.c[0]), tr.c[1] + (1 + t * (tr.k - 1)) * (p[1] - tr.c[1])];
+}
+const same = (A, B) => A.length === B.length && A.every((p, i) => p[0] === B[i][0] && p[1] === B[i][1]);
+const inB = (p, m = 8) => Math.abs(p[0]) <= m && Math.abs(p[1]) <= m;
+const isInt = p => Number.isInteger(p[0]) && Number.isInteger(p[1]);
+const fmt = n => n < 0 ? '\u2212' + Math.abs(n) : String(n);
+const pt = p => '(' + fmt(p[0]) + ', ' + fmt(p[1]) + ')';
+const kTxt = k => k === 0.5 ? '\u00bd' : String(k);
+const vec = (a, b) => '<span class="vec"><i>' + fmt(a) + '</i><i>' + fmt(b) + '</i></span>';
+const TYPES = [
+  { id: 'trans', name: 'Translation', ic: '\u27A1\uFE0F', tip: 'every point slides the same way' },
+  { id: 'axial', name: 'Axial symmetry', ic: '\u{1FA9E}', tip: 'a flip in a line' },
+  { id: 'central', name: 'Central symmetry', ic: '\u{1F504}', tip: 'a half turn through a point' },
+  { id: 'rot', name: 'Rotation', ic: '\u21BB', tip: 'a turn about a centre' },
+  { id: 'enl', name: 'Enlargement', ic: '\u2922', tip: 'a change of size' }
+];
+const AXNAME = { xaxis: 'the x-axis', yaxis: 'the y-axis', diag: 'the line y = x' };
+function axialName(tr) { return tr.ax === 'vline' ? 'the line x = ' + fmt(tr.k) : tr.ax === 'hline' ? 'the line y = ' + fmt(tr.k) : AXNAME[tr.ax]; }
+function describe(tr) {
+  switch (tr.t) {
+    case 'trans': return 'Translation ' + vec(tr.a, tr.b) + ' (' + Math.abs(tr.a) + ' ' + (tr.a >= 0 ? 'right' : 'left') + ', ' + Math.abs(tr.b) + ' ' + (tr.b >= 0 ? 'up' : 'down') + ')';
+    case 'axial': return 'Axial symmetry in ' + axialName(tr);
+    case 'central': return 'Central symmetry in ' + (tr.c[0] === 0 && tr.c[1] === 0 ? 'the origin' : 'the point ' + pt(tr.c));
+    case 'rot': return 'Rotation of ' + Math.abs(tr.deg) + '\u00b0 ' + (tr.deg > 0 ? 'anticlockwise' : 'clockwise') + ' about ' + (tr.c[0] === 0 && tr.c[1] === 0 ? 'the origin' : pt(tr.c));
+    default: return 'Enlargement, centre ' + (tr.c[0] === 0 && tr.c[1] === 0 ? 'the origin' : pt(tr.c)) + ', scale factor ' + kTxt(tr.k);
+  }
+}
+function mapRule(tr) {
+  const O = tr.c && tr.c[0] === 0 && tr.c[1] === 0;
+  switch (tr.t) {
+    case 'trans': return '(x, y) \u2192 (x ' + (tr.a < 0 ? '\u2212 ' : '+ ') + Math.abs(tr.a) + ', y ' + (tr.b < 0 ? '\u2212 ' : '+ ') + Math.abs(tr.b) + ')';
+    case 'axial': return tr.ax === 'xaxis' ? '(x, y) \u2192 (x, \u2212y)' : tr.ax === 'yaxis' ? '(x, y) \u2192 (\u2212x, y)' : tr.ax === 'diag' ? '(x, y) \u2192 (y, x)' : tr.ax === 'vline' ? '(x, y) \u2192 (' + 2 * tr.k + ' \u2212 x, y)' : '(x, y) \u2192 (x, ' + 2 * tr.k + ' \u2212 y)';
+    case 'central': return O ? '(x, y) \u2192 (\u2212x, \u2212y)' : '(x, y) \u2192 (' + 2 * tr.c[0] + ' \u2212 x, ' + 2 * tr.c[1] + ' \u2212 y)';
+    case 'rot': return O ? (tr.deg === 90 || tr.deg === -270 ? '(x, y) \u2192 (\u2212y, x)' : tr.deg === -90 || tr.deg === 270 ? '(x, y) \u2192 (y, \u2212x)' : '(x, y) \u2192 (\u2212x, \u2212y)') : 'turn each point ' + Math.abs(tr.deg) + '\u00b0 about ' + pt(tr.c);
+    default: return O ? '(x, y) \u2192 (' + kTxt(tr.k) + 'x, ' + kTxt(tr.k) + 'y)' : 'each point moves to ' + kTxt(tr.k) + ' times its distance from ' + pt(tr.c);
+  }
+}
+const SHAPES = [
+  { name: 'wedge', pts: [[0, 0], [3, 0], [0, 2]] },
+  { name: 'ell', pts: [[0, 0], [2, 0], [2, 1], [1, 1], [1, 3], [0, 3]] },
+  { name: 'tri', pts: [[0, 0], [3, 1], [2, 3]] },
+  { name: 'quad', pts: [[0, 0], [2, 0], [3, 2], [1, 3]] },
+  { name: 'step', pts: [[0, 0], [2, 0], [2, 1], [3, 1], [3, 2], [0, 2]] },
+  { name: 'ship', pts: [[0, 0], [1, 0], [1, 2], [3, 3], [1, 4], [0, 4]] }
+];
+const LETTERS = 'ABCDEFGH';
+function randTr(type, coord) {
+  const org = () => [0, 0], cen = () => (coord || Math.random() < .5) ? org() : [ri(-3, 3), ri(-3, 3)];
+  switch (type) {
+    case 'trans': { let a, b; do { a = ri(-6, 6); b = ri(-5, 5); } while (Math.abs(a) + Math.abs(b) < 2); return { t: 'trans', a, b }; }
+    case 'axial': {
+      if (coord) return { t: 'axial', ax: pick(['xaxis', 'yaxis']) };
+      const r = Math.random();
+      if (r < .3) return { t: 'axial', ax: 'xaxis' }; if (r < .6) return { t: 'axial', ax: 'yaxis' };
+      if (r < .75) return { t: 'axial', ax: 'vline', k: pick([-3, -2, -1, 1, 2, 3]) };
+      if (r < .9) return { t: 'axial', ax: 'hline', k: pick([-3, -2, -1, 1, 2, 3]) };
+      return { t: 'axial', ax: 'diag' };
+    }
+    case 'central': return { t: 'central', c: cen() };
+    case 'rot': return { t: 'rot', c: cen(), deg: pick([90, -90]) };
+    default: return { t: 'enl', c: cen(), k: pick([2, 2, 3, 0.5]) };
+  }
+}
+function scene(type, o = {}) {
+  for (let n = 0; n < 600; n++) {
+    const sh = pick(SHAPES), off = [ri(-5, 2), ri(-5, 2)];
+    let obj = sh.pts.map(p => [p[0] + off[0], p[1] + off[1]]);
+    let tr = randTr(type, o.coord), flip = false;
+    if (tr.t === 'enl' && tr.k === 0.5) { tr = { ...tr, k: 2 }; flip = true; }
+    let img = obj.map(p => apply(tr, p));
+    if (flip) { [obj, img] = [img, obj]; tr = { ...tr, k: 0.5 }; }
+    if (!obj.concat(img).every(p => inB(p) && isInt(p))) continue;
+    if (same(obj, img)) continue;
+    if (o.coord) { obj = obj.slice(0, 3); img = img.slice(0, 3); }
+    return { tr, obj, img };
+  }
+  const tr = { t: 'trans', a: 3, b: 2 }, obj = SHAPES[0].pts.map(p => [p[0] - 3, p[1] - 2]);
+  return { tr, obj, img: obj.map(p => apply(tr, p)) };
+}
+function distractors(tr, obj, img, n) {
+  const c = tr.c || [0, 0], pool = [];
+  const push = t => pool.push(t);
+  if (tr.t === 'trans') { push({ t: 'trans', a: -tr.a, b: tr.b }); push({ t: 'trans', a: tr.a, b: -tr.b }); push({ t: 'trans', a: tr.b, b: tr.a }); push({ t: 'trans', a: -tr.a, b: -tr.b }); }
+  if (tr.t === 'axial') { ['xaxis', 'yaxis', 'diag'].forEach(a => { if (a !== tr.ax) push({ t: 'axial', ax: a }); }); push({ t: 'central', c: [0, 0] }); push({ t: 'rot', c: [0, 0], deg: 90 }); push({ t: 'rot', c: [0, 0], deg: -90 }); push({ t: 'axial', ax: 'vline', k: 1 }); push({ t: 'axial', ax: 'hline', k: -1 }); }
+  if (tr.t === 'central') { push({ t: 'central', c: [c[0] + 1, c[1]] }); push({ t: 'central', c: [c[0], c[1] - 1] }); push({ t: 'axial', ax: 'xaxis' }); push({ t: 'axial', ax: 'yaxis' }); push({ t: 'rot', c, deg: 90 }); push({ t: 'rot', c, deg: -90 }); }
+  if (tr.t === 'rot') { push({ t: 'rot', c, deg: -tr.deg }); push({ t: 'central', c }); push({ t: 'axial', ax: 'xaxis' }); push({ t: 'axial', ax: 'yaxis' }); push({ t: 'rot', c: [c[0] + 1, c[1] + 1], deg: tr.deg }); push({ t: 'rot', c: [0, 0], deg: tr.deg }); }
+  if (tr.t === 'enl') { [2, 3, 0.5].forEach(k => { if (k !== tr.k) push({ t: 'enl', c, k }); }); push({ t: 'enl', c: [0, 0], k: tr.k }); push({ t: 'enl', c: [c[0] + 1, c[1] + 1], k: tr.k }); push({ t: 'trans', a: 2, b: 1 }); }
+  const out = [], seen = [img];
+  shuffle(pool).forEach(t => {
+    if (out.length >= n) return;
+    const im = obj.map(p => apply(t, p));
+    if (im.every(p => inB(p) && isInt(p)) && !seen.some(s => same(s, im)) && !same(im, obj)) { out.push(im); seen.push(im); }
+  });
+  let k = 1;
+  while (out.length < n) { const im = img.map(p => [p[0] + (k % 2 ? 1 : -1) * k, p[1] + (k % 3 ? 1 : -2)]); if (im.every(p => inB(p)) && !seen.some(s => same(s, im))) { out.push(im); seen.push(im); } k++; }
+  return out;
+}
+
+/* ---------------- grid drawing ---------------- */
+const GR = 8, VB = GR + 0.9;
+const px = p => p[0] + ',' + (-p[1]);
+function poly(pts, cls) { return '<polygon class="' + cls + '" points="' + pts.map(px).join(' ') + '"/>'; }
+function labels(pts, cls, suffix, names) {
+  const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  return pts.map((p, i) => { let dx = p[0] - cx, dy = p[1] - cy; const d = Math.hypot(dx, dy) || 1; dx = dx / d * .65; dy = dy / d * .65; return '<text class="' + cls + '" x="' + (p[0] + dx) + '" y="' + (-(p[1] + dy)) + '">' + (names ? names[i] : LETTERS[i]) + (suffix || '') + '</text>'; }).join('');
+}
+function gridSVG(o) {
+  let s = '<svg class="grid" id="' + (o.id || 'gs') + '" viewBox="' + (-VB) + ' ' + (-VB) + ' ' + 2 * VB + ' ' + 2 * VB + '" role="img" aria-label="Coordinate grid">';
+  for (let i = -GR; i <= GR; i++) {
+    s += '<line class="' + (i === 0 ? 'ax' : 'gl') + '" x1="' + i + '" y1="' + (-GR) + '" x2="' + i + '" y2="' + GR + '"/><line class="' + (i === 0 ? 'ax' : 'gl') + '" x1="' + (-GR) + '" y1="' + (-i) + '" x2="' + GR + '" y2="' + (-i) + '"/>';
+  }
+  for (let i = -GR; i <= GR; i += 2) if (i) s += '<text class="tk" x="' + i + '" y="0.65">' + fmt(i) + '</text><text class="tk" x="-0.55" y="' + (-i + .2) + '">' + fmt(i) + '</text>';
+  s += '<text class="tk" x="' + (GR + .6) + '" y="0.65">x</text><text class="tk" x="0.5" y="' + (-GR - .3) + '">y</text>';
+  s += (o.under || '');
+  (o.layers || []).forEach(L => { s += poly(L.pts, L.cls) + (L.lab ? labels(L.pts, L.cls === 'img' ? 'lab-i' : 'lab-o', L.suf, L.names) : ''); });
+  s += (o.over || '') + '<g id="selmark"></g></svg>';
+  return s;
+}
+function mirrorLine(tr) {
+  const L = GR;
+  if (tr.ax === 'xaxis') return '<line class="mirror" x1="' + (-L) + '" y1="0" x2="' + L + '" y2="0"/>';
+  if (tr.ax === 'yaxis') return '<line class="mirror" x1="0" y1="' + (-L) + '" x2="0" y2="' + L + '"/>';
+  if (tr.ax === 'vline') return '<line class="mirror" x1="' + tr.k + '" y1="' + (-L) + '" x2="' + tr.k + '" y2="' + L + '"/><text class="cap" x="' + (tr.k + .3) + '" y="' + (-L + .8) + '">x = ' + fmt(tr.k) + '</text>';
+  if (tr.ax === 'hline') return '<line class="mirror" x1="' + (-L) + '" y1="' + (-tr.k) + '" x2="' + L + '" y2="' + (-tr.k) + '"/><text class="cap" x="' + (-L + .3) + '" y="' + (-tr.k - .3) + '">y = ' + fmt(tr.k) + '</text>';
+  return '<line class="mirror" x1="' + (-L) + '" y1="' + L + '" x2="' + L + '" y2="' + (-L) + '"/><text class="cap" x="' + (L - 2.8) + '" y="' + (-L + 1) + '">y = x</text>';
+}
+function centreMark(c, txt) { return '<circle class="cen" cx="' + c[0] + '" cy="' + (-c[1]) + '" r=".28"/><text class="cap" x="' + (c[0] + .4) + '" y="' + (-c[1] - .35) + '">' + (txt || 'centre') + '</text>'; }
+function helperLines(tr, obj, img) {
+  if (tr.t !== 'rot' && tr.t !== 'enl') return '';
+  const c = tr.c, A = obj[0], A2 = img[0];
+  return '<path class="helper" d="M' + px(c) + 'L' + px(A) + 'M' + px(c) + 'L' + px(A2) + '"/>' + centreMark(c, tr.c[0] === 0 && tr.c[1] === 0 ? 'centre O' : 'centre');
+}
+function animateOn(svg, tr, pts, dur) {
+  if (!svg) return;
+  if (REDUCED) return;
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'polygon'); g.setAttribute('class', 'ghost-p'); svg.appendChild(g);
+  const t0 = performance.now(); dur = dur || 1500;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  (function f(now) {
+    const t = Math.min(1, (now - t0) / dur), e = ease(t);
+    g.setAttribute('points', pts.map(p => px(interp(tr, p, e))).join(' '));
+    if (t < 1) requestAnimationFrame(f); else setTimeout(() => g.remove(), 900);
+  })(t0);
+}
+function gridClick(svg, cb) {
+  svg.style.cursor = 'crosshair';
+  svg.addEventListener('click', e => {
+    const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+    const x = vb.x + (e.clientX - r.left) / r.width * vb.width, y = vb.y + (e.clientY - r.top) / r.height * vb.height;
+    const p = [Math.max(-GR, Math.min(GR, Math.round(x))), Math.max(-GR, Math.min(GR, -Math.round(y)))];
+    cb([nz(p[0]), nz(p[1])]);
+  });
+}
+function setMark(svg, p) { const g = $('#selmark', svg); if (g) g.innerHTML = p ? '<circle class="mark" cx="' + p[0] + '" cy="' + (-p[1]) + '" r=".3"/>' : ''; }
+
+/* ---------------- fx ---------------- */
+function sparkle(node, n) {
+  if (REDUCED || !node) return;
+  const r = node.getBoundingClientRect();
+  for (let i = 0; i < (n || 8); i++) {
+    const s = document.createElement('div'); s.className = 'spark'; s.textContent = pick(['\u2726', '\u2727', '\u2605']); s.style.color = pick(['#22e6d0', '#ff9a3c', '#ffe066']);
+    s.style.left = (r.left + r.width / 2 + window.scrollX) + 'px'; s.style.top = (r.top + r.height / 2 + window.scrollY) + 'px';
+    s.style.setProperty('--dx', ri(-90, 90) + 'px'); s.style.setProperty('--dy', ri(-90, 40) + 'px'); document.body.appendChild(s); setTimeout(() => s.remove(), 1000);
+  }
+}
+function flash(col) { if (REDUCED) return; const d = document.createElement('div'); d.className = 'flash'; d.style.background = col; document.body.appendChild(d); setTimeout(() => d.remove(), 500); }
+
+/* ---------------- levels ---------------- */
+const LEVELS = [
+  { n: 1, title: 'Signal Spotting', sub: 'Identify the transformation', ic: '\u{1F4E1}', max: 1200 },
+  { n: 2, title: 'Repair Missions', sub: 'Describe it exactly', ic: '\u{1F6E0}\uFE0F', max: 1200 },
+  { n: 3, title: 'Thruster Tests', sub: 'Apply the rule', ic: '\u{1F680}', max: 1200 },
+  { n: 4, title: 'Docking Boss', sub: 'Chain the moves, fewest moves wins', ic: '\u{1F6F0}\uFE0F', max: 1500 },
+  { n: 5, title: 'Symmetry Station', sub: 'Axes and order of symmetry', ic: '\u2B50', max: 1200 }
+];
+let Z = null, B = null;
+const bonus = (t, fast, slow) => Math.round(50 * Math.max(0, Math.min(1, (slow - t) / (slow - fast))));
+const GOOD = ['Mission accomplished!', 'Nice flying, pilot!', 'Spot on!', 'Orbit approves!', 'Houston, we have a winner!'];
+function say(text) { const b = $('#bubble'); if (b) b.innerHTML = text; }
+
+const LOGO = '<svg class="logo" viewBox="0 0 460 150" role="img" aria-label="Orbit\u2019s Mission"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#ff9a1f"/><stop offset="1" stop-color="#ff6a00"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#19f0d2" stop-opacity="0"/><stop offset=".3" stop-color="#19f0d2"/><stop offset="1" stop-color="#4aa8ff"/></linearGradient></defs>'
+  + '<ellipse cx="230" cy="70" rx="214" ry="46" transform="rotate(-6 230 70)" fill="none" stroke="#4aa8ff" stroke-opacity=".35" stroke-width="9"/><ellipse cx="230" cy="70" rx="214" ry="46" transform="rotate(-6 230 70)" fill="none" stroke="url(#lg2)" stroke-width="4"/>'
+  + '<path d="M60 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd200"/><path d="M412 26l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffd200"/><circle cx="425" cy="104" r="4" fill="#ffd200"/>'
+  + '<text x="230" y="64" text-anchor="middle" font-size="58" fill="url(#lg1)" stroke="#2a1160" stroke-width="12">ORBIT\u2019S</text><text x="230" y="64" text-anchor="middle" font-size="58" fill="url(#lg1)">ORBIT\u2019S</text>'
+  + '<text x="230" y="116" text-anchor="middle" font-size="60" fill="url(#lg1)" stroke="#2a1160" stroke-width="12" textLength="360" lengthAdjust="spacingAndGlyphs">MISSION</text><text x="230" y="116" text-anchor="middle" font-size="60" fill="url(#lg1)" textLength="360" lengthAdjust="spacingAndGlyphs">MISSION</text>'
+  + '<text x="230" y="140" text-anchor="middle" font-size="12.5" fill="#fff" stroke="#2a1160" stroke-width="4" letter-spacing="2">TRANSFORMATION GEOMETRY ADVENTURE</text><text x="230" y="140" text-anchor="middle" font-size="12.5" fill="#fff" letter-spacing="2">TRANSFORMATION GEOMETRY ADVENTURE</text></svg>';
+const PLANETS = [['#8aeaff', '#2563eb'], ['#ffb27a', '#c2410c'], ['#d2b4ff', '#6d28d9'], ['#8dffd0', '#0f9b6b'], ['#ffe98a', '#d97706'], ['#ff9ad5', '#be185d']];
+function planetSVG(k, n, sym) {
+  const c = PLANETS[k % PLANETS.length], id = 'pl' + k;
+  return '<svg viewBox="0 0 118 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="bg' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a0a4a"/><stop offset="1" stop-color="#3a1d7a"/></linearGradient><radialGradient id="' + id + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></radialGradient></defs>'
+    + '<rect width="118" height="100" fill="url(#bg' + id + ')"/><g fill="#fff"><circle cx="12" cy="14" r="1.2"/><circle cx="96" cy="12" r="1.5"/><circle cx="104" cy="70" r="1"/><circle cx="20" cy="84" r="1.2"/><circle cx="70" cy="8" r=".9"/></g>'
+    + '<path d="M18 26l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#ffd200"/>'
+    + '<ellipse cx="59" cy="52" rx="48" ry="10" transform="rotate(-18 59 52)" fill="none" stroke="' + c[0] + '" stroke-opacity=".5" stroke-width="5"/>'
+    + '<circle cx="59" cy="50" r="27" fill="url(#' + id + ')"/><ellipse cx="50" cy="42" rx="8" ry="4" fill="#fff" opacity=".22"/><circle cx="68" cy="60" r="5" fill="#000" opacity=".12"/><circle cx="48" cy="62" r="3" fill="#000" opacity=".1"/>'
+    + '<path d="M11 62Q59 40 107 40" transform="rotate(-18 59 52) translate(0 8)" fill="none" stroke="' + c[0] + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 0" opacity="0"/>'
+    + '<path d="M12 60Q58 72 104 44" fill="none" stroke="' + c[0] + '" stroke-width="3.2" stroke-linecap="round" clip-path="none" opacity=".85" transform="rotate(0)"/>'
+    + '<text x="100" y="26" font-size="16" font-weight="900" fill="#ffd200" font-family="Arial Black,Trebuchet MS,sans-serif" text-anchor="middle">' + sym + '</text><text x="16" y="94" font-size="15" font-weight="900" fill="#19f0d2" font-family="Arial Black,Trebuchet MS,sans-serif">' + n + '</text></svg>';
+}
+const SYMS = ['\u27A1', '\u2194', '\u21BB', '\u2316', '\u2606'];
+function orbitBox(text) { return '<div class="guide"><div class="orbit">' + ORBIT + '</div><div class="bubble" id="bubble">' + text + '</div></div>'; }
+
+function home() {
+  Z = null; B = null;
+  const nm = getName(), b = bests(), st = starsOf();
+  app.innerHTML = '';
+  const wrap = html('div', { class: nm ? '' : 'needname' }, '');
+  wrap.innerHTML = '<div class="hero"><div class="orbit">' + ORBIT + '</div><div><h1 style="margin:0">' + LOGO + '</h1><p>Junior Cycle Higher Level. Spot it, describe it, do it, and dock the ship!</p></div></div>';
+  const nc = html('div', { class: 'panel namecard' }, '');
+  if (nm) nc.innerHTML = '<div style="flex:1"><b>Pilot: </b><span id="pn"></span></div><button class="ghost" id="chg">Not you? Change name</button>';
+  else nc.innerHTML = '<input id="nameinp" maxlength="14" placeholder="Type your name to launch" aria-label="Your name" autocomplete="off"><button class="btn" id="go">Let\u2019s go</button>';
+  wrap.appendChild(nc);
+  if (nm) $('#pn', nc).textContent = nm;
+  const lv = html('div', { class: 'levels' }, '');
+  LEVELS.forEach(L => {
+    const s = st[L.n] || 0, x = html('button', { class: 'lv', 'data-n': L.n }, '');
+    x.innerHTML = '<span class="num">' + L.n + '</span><span class="pic">' + planetSVG(L.n - 1, 'L' + L.n, SYMS[L.n - 1]) + '</span><h3>' + L.title + '</h3><p>' + L.sub + '</p><span class="stars">' + '\u2605'.repeat(s) + '<span style="opacity:.25">' + '\u2605'.repeat(3 - s) + '</span></span>' + (b[L.n] ? '<span class="best">Best ' + b[L.n] + '</span>' : '');
+    x.addEventListener('click', () => startLevel(L.n)); lv.appendChild(x);
+  });
+  const lab = html('button', { class: 'lv lab', id: 'labbtn' }, '<span class="num" style="background:var(--orange);color:#fff">\u2728</span><span class="pic">' + planetSVG(5, 'LAB', '\u2699') + '</span><h3>The Simulator</h3><p>Experiment: type a transformation and watch it happen</p>');
+  lab.addEventListener('click', labScreen); lv.appendChild(lab);
+  wrap.appendChild(lv);
+  const tp = html('section', { class: 'panel board' }, '<h3>Overall points podium</h3><p class="muted" style="margin:4px 0 0">Every pilot\u2019s best score on every level, added up. Play every mission to climb the podium!</p>');
+  const host = html('div', { 'aria-live': 'polite' }, ''); tp.appendChild(host); boardInto(host, ALL_GAME);
+  wrap.appendChild(tp);
+  const row = html('div', { class: 'row' }, '<button class="btn teal" id="boards">All leaderboards</button>');
+  wrap.appendChild(row);
+  app.appendChild(wrap);
+  const go = () => { const v = $('#nameinp').value.trim(); if (!v) { $('#nameinp').focus(); return; } setName(v); home(); };
+  if ($('#go')) { $('#go').addEventListener('click', go); $('#nameinp').addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); }
+  if ($('#chg')) $('#chg').addEventListener('click', () => { try { localStorage.removeItem(NAME_KEY); } catch (e) { /* ignore */ } home(); });
+  $('#boards').addEventListener('click', boardsScreen);
+}
+function boardsScreen() {
+  app.innerHTML = '<div class="topbar"><button class="ghost" id="back">\u2190 Mission map</button><div class="lvlname">Leaderboards</div></div>';
+  const tabs = html('div', { class: 'tabs' }, ''), host = html('div', { class: 'panel board' }, '');
+  const items = [{ k: ALL_GAME, t: 'Overall' }].concat(LEVELS.map(L => ({ k: GAMEOF(L.n), t: 'L' + L.n + ' ' + L.title })));
+  items.forEach((it, i) => { const b = html('button', { class: 'tab' + (i === 0 ? ' on' : '') }, it.t); b.addEventListener('click', () => { $$('.tab', tabs).forEach(x => x.classList.remove('on')); b.classList.add('on'); boardInto(host, it.k); }); tabs.appendChild(b); });
+  app.appendChild(tabs); app.appendChild(host); boardInto(host, ALL_GAME);
+  $('#back').addEventListener('click', home);
+}
+
+/* ---- question generation ---- */
+function typeSeq() { const base = shuffle(TYPES.map(t => t.id)); while (base.length < 8) base.push(pick(['trans', 'axial', 'central', 'rot', 'enl', 'axial', 'rot'])); return shuffle(base); }
+function genQs(n) {
+  const qs = [];
+  if (n === 1) { const coordAt = shuffle([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 3); typeSeq().forEach((t, i) => { const co = coordAt.includes(i); qs.push({ kind: 'id', coord: co, ...scene(t, { coord: co }) }); }); }
+  if (n === 2) { const coordAt = shuffle([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 2); typeSeq().forEach((t, i) => { const co = coordAt.includes(i); qs.push({ kind: 'desc', coord: co, ...scene(t, { coord: co }) }); }); }
+  if (n === 3) { const fm = shuffle(['click', 'click', 'click', 'type', 'type', 'type', 'pick', 'pick']); typeSeq().forEach((t, i) => { const sc = scene(t); qs.push({ kind: 'apply', fmt: fm[i], ...sc }); }); }
+  if (n === 5) {
+    const ks = shuffle(['axes', 'axes', 'axes', 'order', 'order', 'order', 'line', 'line']), sh = shuffle(SYM);
+    ks.forEach((k, i) => qs.push({ kind: 'sym', sk: k, shape: sh[i] }));
+  }
+  return qs;
+}
+function startLevel(n) {
+  if (!getName()) { home(); return; }
+  if (n === 4) return startBoss();
+  Z = { lvl: n, qs: genQs(n), i: 0, score: 0, ok: 0, marks: [], attempt: 1, locked: false, sel: null };
+  app.innerHTML = '';
+  const L = LEVELS[n - 1];
+  app.appendChild(html('div', { class: 'topbar' }, '<button class="ghost" id="back">\u2190 Mission map</button><div class="lvlname">Level ' + n + ' \u00b7 ' + L.title + '</div><div class="score">Score <b id="sc">0</b></div>'));
+  app.appendChild(html('div', { class: 'prog', id: 'prog' }, ''));
+  app.appendChild(html('div', { class: 'stage' }, '<div class="gridwrap" id="gw"></div><div class="side">' + orbitBox('') + '<div class="panel qbox" id="qbox"></div><div class="fb" id="fb" role="status"></div></div>'));
+  $('#back').addEventListener('click', home);
+  nextQ();
+}
+function drawProg() { $('#prog').innerHTML = Z.qs.map((q, i) => '<i class="' + (Z.marks[i] || (i === Z.i ? 'now' : '')) + '"></i>').join(''); }
+function nextQ() {
+  if (Z.i >= Z.qs.length) return finishLevel();
+  Z.attempt = 1; Z.locked = false; Z.t0 = Date.now(); Z.sel = null;
+  const q = Z.qs[Z.i]; Z.q = q; drawProg();
+  $('#fb').className = 'fb'; $('#fb').innerHTML = '';
+  KINDS[q.kind](q);
+}
+function submit(res) {
+  if (Z.locked) return;
+  const q = Z.q, t = (Date.now() - Z.t0) / 1000, fb = $('#fb');
+  const fast = q.kind === 'desc' ? 15 : 8, slow = q.kind === 'desc' ? 55 : 30;
+  if (res.ok) {
+    Z.locked = true; const pts = Z.attempt === 1 ? 100 + bonus(t, fast, slow) : 50;
+    Z.score += pts; if (Z.attempt === 1) Z.ok++; Z.marks[Z.i] = Z.attempt === 1 ? 'ok' : 'bad';
+    fb.className = 'fb show good'; fb.innerHTML = '<b>' + pick(GOOD) + ' +' + pts + '</b><br>' + (q.explain ? q.explain() : '');
+    say(pick(GOOD)); sparkle(fb, 10); flash('#3ddc84');
+    if (q.reveal) q.reveal();
+    endQ();
+  } else if (Z.attempt === 1) {
+    Z.attempt = 2; fb.className = 'fb show bad'; fb.innerHTML = '<b>Not quite.</b> ' + (res.hint || 'Have another go.');
+    say(res.hint || 'Have another go!'); flash('#ff6b6b'); $('#qbox').classList.remove('shake'); void $('#qbox').offsetWidth; $('#qbox').classList.add('shake');
+  } else {
+    Z.locked = true; Z.marks[Z.i] = 'bad'; fb.className = 'fb show bad'; fb.innerHTML = '<b>Here is how it works:</b><br>' + (q.explain ? q.explain() : '');
+    say('Watch the animation, then we go again.'); if (q.reveal) q.reveal(); endQ();
+  }
+  $('#sc').textContent = Z.score; drawProg();
+}
+function endQ() {
+  const last = Z.i === Z.qs.length - 1, b = html('button', { class: 'btn', id: 'nextq' }, last ? 'Finish mission' : 'Next \u2192');
+  b.addEventListener('click', () => { Z.i++; nextQ(); }); $('#fb').appendChild(html('div', { class: 'row' }, '')); $('#fb .row').appendChild(b);
+  $$('.opt,.pill,.stp button,#chk', $('#qbox')).forEach(x => x.disabled = true);
+}
+async function finishLevel() {
+  const L = LEVELS[Z.lvl - 1], pct = Z.score / L.max, stars = pct >= .9 ? 3 : pct >= .75 ? 2 : pct >= .55 ? 1 : 0;
+  await resultsScreen(L, Z.score, stars, Z.ok + ' of ' + Z.qs.length + ' right first time');
+}
+async function resultsScreen(L, score, stars, sub) {
+  app.innerHTML = '';
+  const r = html('div', { class: 'panel results' }, '<h2>Level ' + L.n + ' complete!</h2><div class="st">' + '\u2605'.repeat(stars) + '<span style="opacity:.25">' + '\u2605'.repeat(3 - stars) + '</span></div><div class="big">' + score + '</div><p class="muted">' + sub + '</p><p id="rmsg" class="muted">Saving your score...</p>');
+  app.appendChild(r);
+  const tp = html('section', { class: 'panel board', style: 'margin-top:14px' }, '<h3>Overall points podium</h3>'); const host = html('div', {}, ''); tp.appendChild(host); app.appendChild(tp);
+  noBoard(host, 'Loading the podium...');
+  app.appendChild(html('div', { class: 'row' }, '<button class="btn" id="again">Play again</button><button class="btn teal" id="mm">Mission map</button><button class="ghost" id="lbs">All leaderboards</button>'));
+  $('#again').addEventListener('click', () => startLevel(L.n)); $('#mm').addEventListener('click', home); $('#lbs').addEventListener('click', boardsScreen);
+  sparkle(r, 14);
+  const out = await recordScore(L.n, score, stars);
+  $('#rmsg').textContent = out.isBest ? 'New personal best!' : 'Your best on this level is ' + (bests()[L.n] || score) + '.';
+  if (out.tot) renderBoard(host, out.tot.top || [], out.tot.id); else boardInto(host, ALL_GAME);
+}
+
+/* ---- question UIs ---- */
+const KINDS = {};
+function setGrid(svgStr) { $('#gw').innerHTML = svgStr; return $('#gw svg'); }
+function coordTable(q, withImg) {
+  const names = ['A', 'B', 'C'];
+  return '<table class="tbl"><tr><th>Point</th><th></th><th>Image</th></tr>' + q.obj.map((p, i) => '<tr><td>' + names[i] + pt(p) + '</td><td class="arrow">\u2192</td><td>' + names[i] + '\u2032' + pt(q.img[i]) + '</td></tr>').join('') + '</table>';
+}
+function sceneSVG(q, extra) {
+  return gridSVG({ layers: [{ pts: q.obj, cls: 'obj', lab: true }, { pts: q.img, cls: 'img', lab: true, suf: '\u2032' }], under: (q.tr.t === 'axial' && extra ? mirrorLine(q.tr) : ''), over: extra && (q.tr.t === 'rot' || q.tr.t === 'enl' || q.tr.t === 'central') ? (q.tr.t === 'central' ? centreMark(q.tr.c, q.tr.c[0] === 0 && q.tr.c[1] === 0 ? 'O' : 'centre') : helperLines(q.tr, q.obj, q.img)) : '' });
+}
+function revealScene(q) { const svg = setGrid(sceneSVG(q, true)); animateOn(svg, q.tr, q.obj, 1600); }
+function explainTr(tr) { return describe(tr) + '.<br><span class="muted">Rule: ' + mapRule(tr) + '</span>'; }
+function hintFor(tr) {
+  return { trans: 'Does every point move the same distance in the same direction? Then the shape is just slid.', axial: 'Is the orange shape a mirror image? Look for a line halfway between matching points.', central: 'Is the shape turned upside down? A half turn through a point sends each point to the opposite side of it.', rot: 'The shape is the same size but turned. Compare how side AB points before and after.', enl: 'Is the orange shape a different size, with the same shape?' }[tr.t];
+}
+KINDS.id = q => {
+  say(q.coord ? 'These points have been transformed. Which kind of transformation is it?' : 'Which transformation maps the blue shape onto the orange one?');
+  if (q.coord) $('#gw').innerHTML = '<div style="padding:14px"><h3 style="margin-bottom:6px">Coordinates</h3>' + coordTable(q) + '</div>';
+  else setGrid(sceneSVG(q, false));
+  $('#qbox').innerHTML = '<h3>' + (q.coord ? 'Which transformation is this?' : 'Name the transformation') + '</h3><div class="opts">' + TYPES.map(t => '<button class="opt" data-t="' + t.id + '">' + t.ic + ' ' + t.name + '<small>' + t.tip + '</small></button>').join('') + '</div>';
+  $$('.opt', $('#qbox')).forEach(b => b.addEventListener('click', () => {
+    if (Z.locked) return; const ok = b.dataset.t === q.tr.t;
+    b.classList.add(ok ? 'right' : 'wrong');
+    submit({ ok, hint: hintFor(q.tr) });
+  }));
+  q.explain = () => explainTr(q.tr); q.reveal = () => revealScene(q);
+};
+/* describe */
+function descPanel(q) {
+  const sel = Z.sel = { type: null, a: 0, b: 0, ax: null, k: 1, c: [0, 0], dir: null, ang: null, kf: null };
+  const box = $('#qbox');
+  box.innerHTML = '<h3>' + (q.coord ? 'Describe it exactly' : 'Describe it exactly') + '</h3><div id="types">' + TYPES.map(t => '<button class="pill" data-t="' + t.id + '">' + t.ic + ' ' + t.name + '</button>').join('') + '</div><div id="det" class="muted" style="margin-top:8px">Pick the transformation first.</div><div class="row"><button class="btn" id="chk">Check</button></div>';
+  $$('.pill', $('#types')).forEach(b => b.addEventListener('click', () => { if (Z.locked) return; $$('.pill', $('#types')).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel.type = b.dataset.t; detail(q, sel); }));
+  $('#chk').addEventListener('click', () => { if (!sel.type) { say('Pick the type of transformation first.'); return; } submit(descCheck(q, sel)); });
+}
+function stp(id, label, v) { return '<div class="stp"><span class="l">' + label + '</span><button data-id="' + id + '" data-d="-1" aria-label="decrease">\u2212</button><output id="o_' + id + '">' + fmt(v) + '</output><button data-id="' + id + '" data-d="1" aria-label="increase">+</button></div>'; }
+function bindStp(root, sel, onchg) {
+  $$('.stp button', root).forEach(b => b.addEventListener('click', () => {
+    if (Z.locked) return; const id = b.dataset.id, d = +b.dataset.d;
+    if (id === 'cx') sel.c[0] = Math.max(-8, Math.min(8, sel.c[0] + d)); else if (id === 'cy') sel.c[1] = Math.max(-8, Math.min(8, sel.c[1] + d)); else sel[id] = Math.max(-9, Math.min(9, sel[id] + d));
+    onchg(id);
+  }));
+}
+function detail(q, sel) {
+  const d = $('#det'); d.className = ''; const t = sel.type;
+  const sync = () => { ['a', 'b', 'k'].forEach(i => { const o = $('#o_' + i); if (o) o.textContent = fmt(sel[i]); }); if ($('#o_cx')) { $('#o_cx').textContent = fmt(sel.c[0]); $('#o_cy').textContent = fmt(sel.c[1]); } const tv = $('#tvec'); if (tv) tv.innerHTML = vec(sel.a, sel.b); const svg = $('#gw svg'); if (svg && !q.coord && t === 'central') setMark(svg, sel.c); };
+  if (t === 'trans') d.innerHTML = '<div>Vector: <span id="tvec" style="font-size:22px">' + vec(0, 0) + '</span></div>' + stp('a', 'Across (right +, left \u2212)', 0) + stp('b', 'Up / down (up +, down \u2212)', 0);
+  if (t === 'axial') d.innerHTML = '<div>Axis of symmetry:</div><div id="axs">' + [['xaxis', 'x-axis'], ['yaxis', 'y-axis'], ['diag', 'line y = x'], ['vline', 'line x = k'], ['hline', 'line y = k']].map(a => '<button class="pill" data-ax="' + a[0] + '">' + a[1] + '</button>').join('') + '</div><div id="kk"></div>';
+  if (t === 'central') d.innerHTML = '<div>Centre of symmetry' + (q.coord ? '' : ' (you can tap the grid too)') + ':</div>' + stp('cx', 'x-coordinate', 0) + stp('cy', 'y-coordinate', 0);
+  if (t === 'rot') d.innerHTML = '<div>' + (q.coord ? 'About the origin.' : 'About the marked centre.') + '</div><div id="dirs"><button class="pill" data-dir="cw">\u21BB clockwise</button><button class="pill" data-dir="acw">\u21BA anticlockwise</button></div><div id="angs">' + [90, 180, 270].map(a => '<button class="pill" data-ang="' + a + '">' + a + '\u00b0</button>').join('') + '</div>';
+  if (t === 'enl') d.innerHTML = '<div>' + (q.coord ? 'Centre: the origin.' : 'Centre: the marked point.') + ' Scale factor:</div><div id="kfs">' + [0.5, 2, 3].map(k => '<button class="pill" data-kf="' + k + '">\u00d7 ' + kTxt(k) + '</button>').join('') + '</div>';
+  bindStp(d, sel, sync);
+  if (t === 'axial') {
+    $$('#axs .pill', d).forEach(b => b.addEventListener('click', () => { if (Z.locked) return; $$('#axs .pill', d).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel.ax = b.dataset.ax; const kk = $('#kk'); if (sel.ax === 'vline' || sel.ax === 'hline') { kk.innerHTML = stp('k', (sel.ax === 'vline' ? 'x' : 'y') + ' =', sel.k); bindStp(kk, sel, sync); } else kk.innerHTML = ''; }));
+  }
+  if (t === 'rot') { $$('#dirs .pill', d).forEach(b => b.addEventListener('click', () => { if (Z.locked) return; $$('#dirs .pill', d).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel.dir = b.dataset.dir; })); $$('#angs .pill', d).forEach(b => b.addEventListener('click', () => { if (Z.locked) return; $$('#angs .pill', d).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel.ang = +b.dataset.ang; })); }
+  if (t === 'enl') $$('#kfs .pill', d).forEach(b => b.addEventListener('click', () => { if (Z.locked) return; $$('#kfs .pill', d).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel.kf = +b.dataset.kf; }));
+}
+const mod360 = d => ((d % 360) + 360) % 360;
+function descCheck(q, sel) {
+  const tr = q.tr;
+  if (sel.type !== tr.t) return { ok: false, hint: 'Check the type again. ' + hintFor(tr) };
+  let ok = false, hint = 'The type is right. Check the details.';
+  if (tr.t === 'trans') { ok = sel.a === tr.a && sel.b === tr.b; hint = 'Right type! Count across and up from A to A\u2032 and check the signs.'; }
+  if (tr.t === 'axial') { ok = sel.ax === tr.ax && (!(tr.ax === 'vline' || tr.ax === 'hline') || sel.k === tr.k); hint = 'Right type! Find the line exactly halfway between A and A\u2032.'; }
+  if (tr.t === 'central') { ok = sel.c[0] === tr.c[0] && sel.c[1] === tr.c[1]; hint = 'Right type! The centre is the midpoint of A and A\u2032.'; }
+  if (tr.t === 'rot') { ok = sel.dir && sel.ang && mod360(sel.dir === 'acw' ? sel.ang : -sel.ang) === mod360(tr.deg); hint = 'Right type! Follow the dotted lines from the centre to A and A\u2032: which way, and how far?'; }
+  if (tr.t === 'enl') { ok = sel.kf === tr.k; hint = 'Right type! Compare the distance from the centre to A with the distance to A\u2032.'; }
+  return { ok, hint };
+}
+KINDS.desc = q => {
+  say(q.coord ? 'Say what happened to these points. Type first, then the details.' : 'Choose the transformation, then fill in exactly what happened.');
+  if (q.coord) $('#gw').innerHTML = '<div style="padding:14px"><h3 style="margin-bottom:6px">Coordinates</h3>' + coordTable(q) + '</div>';
+  else { const svg = setGrid(sceneSVG({ ...q }, false).replace('<g id="selmark">', (q.tr.t === 'rot' || q.tr.t === 'enl' ? helperLines(q.tr, q.obj, q.img) : '') + '<g id="selmark">')); gridClick(svg, p => { if (Z.locked || Z.sel.type !== 'central') return; Z.sel.c = p; $('#o_cx').textContent = fmt(p[0]); $('#o_cy').textContent = fmt(p[1]); setMark(svg, p); }); }
+  descPanel(q); q.explain = () => explainTr(q.tr); q.reveal = () => revealScene(q);
+};
+/* apply */
+KINDS.apply = q => {
+  const A = q.obj[0], Ai = apply(q.tr, A);
+  const ruleHtml = '<h3>Apply the rule</h3><p style="margin:0 0 8px;font-size:17px">' + describe(q.tr) + '</p>';
+  const baseLayers = [{ pts: q.obj, cls: 'obj', lab: true }];
+  const under = q.tr.t === 'axial' ? mirrorLine(q.tr) : '';
+  const over = q.tr.t === 'central' || q.tr.t === 'rot' || q.tr.t === 'enl' ? centreMark(q.tr.c, q.tr.c[0] === 0 && q.tr.c[1] === 0 ? 'O' : 'centre') : '';
+  q.explain = () => 'Point A' + pt(A) + ' goes to A\u2032' + pt(Ai) + '.<br><span class="muted">' + mapRule(q.tr) + '</span>';
+  q.reveal = () => { const svg = setGrid(gridSVG({ layers: [{ pts: q.obj, cls: 'obj', lab: true }, { pts: q.img, cls: 'img', lab: true, suf: '\u2032' }], under, over })); animateOn(svg, q.tr, q.obj, 1500); };
+  if (q.fmt === 'click') {
+    say('Tap the grid where A will land, then check.');
+    const svg = setGrid(gridSVG({ layers: baseLayers, under, over }));
+    $('#qbox').innerHTML = ruleHtml + '<p>Where does <b>A</b> ' + pt(A) + ' land? Tap the grid.</p><div>You chose: <b id="chosen">nothing yet</b></div><div class="row"><button class="btn" id="chk">Check</button></div>';
+    gridClick(svg, p => { if (Z.locked) return; Z.sel = p; setMark(svg, p); $('#chosen').textContent = pt(p); });
+    $('#chk').addEventListener('click', () => { if (!Z.sel) { say('Tap a point on the grid first.'); return; } submit({ ok: Z.sel[0] === Ai[0] && Z.sel[1] === Ai[1], hint: 'Try the rule on A\u2019s coordinates: ' + mapRule(q.tr) + '.' }); });
+  } else if (q.fmt === 'type') {
+    say('Work out the coordinates of A\u2032 and type them in.');
+    setGrid(gridSVG({ layers: baseLayers, under, over }));
+    $('#qbox').innerHTML = ruleHtml + '<p>Type the coordinates of <b>A\u2032</b>, the image of A ' + pt(A) + '.</p><div class="row">A\u2032 ( <input class="num-in" id="ix" type="number" inputmode="numeric" step="1" aria-label="x"> , <input class="num-in" id="iy" type="number" inputmode="numeric" step="1" aria-label="y"> )</div><div class="row"><button class="btn" id="chk">Check</button></div>';
+    $('#chk').addEventListener('click', () => { const x = parseFloat($('#ix').value), y = parseFloat($('#iy').value); if (isNaN(x) || isNaN(y)) { say('Fill in both boxes.'); return; } submit({ ok: x === Ai[0] && y === Ai[1], hint: 'Use the rule: ' + mapRule(q.tr) + '.' }); });
+  } else {
+    say('One of the shapes P, Q, R or S is the true image. Which one?');
+    const dis = distractors(q.tr, q.obj, q.img, 3), all = shuffle([{ pts: q.img, ok: true }].concat(dis.map(p => ({ pts: p, ok: false }))));
+    const names = ['P', 'Q', 'R', 'S'];
+    const svg = setGrid(gridSVG({ layers: baseLayers.concat(all.map((c, i) => ({ pts: c.pts, cls: 'cand', lab: true, names: c.pts.map(() => names[i]) }))), under, over }));
+    $('#qbox').innerHTML = ruleHtml + '<p>Which shape is the image of the blue shape?</p><div class="opts">' + all.map((c, i) => '<button class="opt" data-i="' + i + '">Shape ' + names[i] + '</button>').join('') + '</div>';
+    $$('.opt', $('#qbox')).forEach(b => b.addEventListener('click', () => { if (Z.locked) return; const c = all[+b.dataset.i]; b.classList.add(c.ok ? 'right' : 'wrong'); submit({ ok: c.ok, hint: 'Test one vertex with the rule: ' + mapRule(q.tr) + '.' }); }));
+  }
+};
+/* symmetry */
+const poly_n = (n, r, rot) => Array.from({ length: n }, (_, i) => { const a = (rot + 360 * i / n) * Math.PI / 180; return [r * Math.cos(a), r * Math.sin(a)]; });
+const SYM = [
+  { name: 'equilateral triangle', pts: poly_n(3, 4.4, 90), axes: [90, 30, 150], order: 3 },
+  { name: 'square', pts: [[-3, -3], [3, -3], [3, 3], [-3, 3]], axes: [0, 90, 45, 135], order: 4 },
+  { name: 'rectangle', pts: [[-4, -2.5], [4, -2.5], [4, 2.5], [-4, 2.5]], axes: [0, 90], order: 2 },
+  { name: 'rhombus', pts: [[-4.4, 0], [0, -2.6], [4.4, 0], [0, 2.6]], axes: [0, 90], order: 2 },
+  { name: 'parallelogram', pts: [[-4.5, -2.4], [1.5, -2.4], [4.5, 2.4], [-1.5, 2.4]], axes: [], order: 2 },
+  { name: 'kite', pts: [[0, 4.6], [2.8, 1], [0, -3.8], [-2.8, 1]], axes: [90], order: 1 },
+  { name: 'isosceles triangle', pts: [[0, 4.4], [3, -3], [-3, -3]], axes: [90], order: 1 },
+  { name: 'scalene triangle', pts: [[-4, -3], [4, -2], [-1, 4]], axes: [], order: 1 },
+  { name: 'regular pentagon', pts: poly_n(5, 4.4, 90), axes: [90, 18, 54, 126, 162], order: 5 },
+  { name: 'regular hexagon', pts: poly_n(6, 4.4, 0), axes: [0, 30, 60, 90, 120, 150], order: 6 },
+  { name: 'letter H', pts: [[-3, -4], [-1.4, -4], [-1.4, -.8], [1.4, -.8], [1.4, -4], [3, -4], [3, 4], [1.4, 4], [1.4, .8], [-1.4, .8], [-1.4, 4], [-3, 4]], axes: [0, 90], order: 2 },
+  { name: 'letter Z', pts: [[-3.4, 4], [3.4, 4], [3.4, 2.4], [-1.2, -2.4], [3.4, -2.4], [3.4, -4], [-3.4, -4], [-3.4, -2.4], [1.2, 2.4], [-3.4, 2.4]], axes: [], order: 2 },
+  { name: 'arrowhead', pts: [[0, 4.6], [3.6, -3.6], [0, -1.6], [-3.6, -3.6]], axes: [90], order: 1 },
+  { name: 'isosceles trapezium', pts: [[-4.5, -2.5], [4.5, -2.5], [2.6, 2.5], [-2.6, 2.5]], axes: [90], order: 1 }
+];
+const symLine = a => { const r = 5.6, t = a * Math.PI / 180; return [[-r * Math.cos(t), -r * Math.sin(t)], [r * Math.cos(t), r * Math.sin(t)]]; };
+KINDS.sym = q => {
+  const sh = q.shape, ptsS = sh.pts.map(p => p[0] + ',' + (-p[1])).join(' ');
+  const base = '<svg class="grid" viewBox="-6.5 -6.5 13 13" role="img" aria-label="' + sh.name + '"><polygon points="' + ptsS + '" fill="#4aa8ff55" stroke="#4aa8ff" stroke-width=".16" stroke-linejoin="round"/>';
+  const choices = (vals) => '<div class="opts">' + vals.map(v => '<button class="opt" data-v="' + v + '">' + v + '</button>').join('') + '</div>';
+  if (q.sk === 'axes') {
+    $('#gw').innerHTML = base + '</svg>'; say('Count the lines that fold the shape exactly onto itself.');
+    const n = sh.axes.length, vals = Array.from({ length: 7 }, (_, i) => i);
+    $('#qbox').innerHTML = '<h3>How many axes of symmetry has this ' + sh.name + '?</h3>' + choices(vals);
+    $$('.opt', $('#qbox')).forEach(b => b.addEventListener('click', () => { if (Z.locked) return; const ok = +b.dataset.v === n; b.classList.add(ok ? 'right' : 'wrong'); submit({ ok, hint: 'Imagine folding the shape along a line so both halves match exactly.' }); }));
+    q.explain = () => 'A ' + sh.name + ' has <b>' + n + '</b> ' + (n === 1 ? 'axis' : 'axes') + ' of symmetry.'; q.reveal = () => { $('#gw').innerHTML = base + sh.axes.map(a => { const l = symLine(a); return '<line x1="' + l[0][0] + '" y1="' + (-l[0][1]) + '" x2="' + l[1][0] + '" y2="' + (-l[1][1]) + '" stroke="#ffe066" stroke-width=".14" stroke-dasharray=".4 .25"/>'; }).join('') + '</svg>'; };
+  } else if (q.sk === 'order') {
+    $('#gw').innerHTML = base + '</svg>'; say('Turn it in your head: how many times does it fit on itself in one full turn?');
+    const vals = [1, 2, 3, 4, 5, 6];
+    $('#qbox').innerHTML = '<h3>What is the order of rotational symmetry of this ' + sh.name + '?</h3><p class="muted" style="margin:0 0 8px">Order 1 means it only fits back on itself after a full turn.</p>' + choices(vals);
+    $$('.opt', $('#qbox')).forEach(b => b.addEventListener('click', () => { if (Z.locked) return; const ok = +b.dataset.v === sh.order; b.classList.add(ok ? 'right' : 'wrong'); submit({ ok, hint: 'Count how many times the shape looks exactly the same as you turn it through 360\u00b0 about its centre.' }); }));
+    q.explain = () => 'The ' + sh.name + ' has rotational symmetry of order <b>' + sh.order + '</b>.'; q.reveal = () => { if (REDUCED) return; const g = $('#gw svg polygon'); if (g) g.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(' + (360 / sh.order) + 'deg)' }], { duration: 1400, easing: 'ease-in-out' }); };
+  } else {
+    const good = sh.axes.length ? pick(sh.axes) : null;
+    const wrongs = []; for (let a = 0; a < 180 && wrongs.length < 20; a += 15) if (sh.axes.every(x => { const d = Math.abs(mod360(x) % 180 - a); return Math.min(d, 180 - d) > 12; })) wrongs.push(a);
+    let cands = shuffle(wrongs).slice(0, good === null ? 4 : 3).map(a => ({ a, ok: false }));
+    if (good !== null) cands.push({ a: good, ok: true });
+    cands = shuffle(cands); const nm = ['A', 'B', 'C', 'D'];
+    const cols = ['#ff6b6b', '#3ddc84', '#ffe066', '#c58bff'];
+    $('#gw').innerHTML = base + cands.map((c, i) => { const l = symLine(c.a); return '<line x1="' + l[0][0] + '" y1="' + (-l[0][1]) + '" x2="' + l[1][0] + '" y2="' + (-l[1][1]) + '" stroke="' + cols[i] + '" stroke-width=".13"/><text x="' + (l[1][0] * 1.08) + '" y="' + (-l[1][1] * 1.08) + '" fill="' + cols[i] + '" font-size=".9" font-weight="700" text-anchor="middle" dominant-baseline="central">' + nm[i] + '</text>'; }).join('') + '</svg>';
+    say('Which line folds the shape onto itself?');
+    $('#qbox').innerHTML = '<h3>' + (good === null ? 'Which line is an axis of symmetry of this ' + sh.name + '?' : 'Which line is an axis of symmetry of this ' + sh.name + '?') + '</h3>' + (good === null ? '<p class="muted" style="margin:0 0 8px">Careful: a ' + sh.name + ' may have none at all.</p>' : '') + '<div class="opts">' + cands.map((c, i) => '<button class="opt" data-i="' + i + '" style="border-left:8px solid ' + cols[i] + '">Line ' + nm[i] + '</button>').join('') + '<button class="opt" data-none="1">None of them</button></div>';
+    $$('.opt', $('#qbox')).forEach(b => b.addEventListener('click', () => { if (Z.locked) return; const ok = b.dataset.none ? good === null : (good !== null && cands[+b.dataset.i].ok); b.classList.add(ok ? 'right' : 'wrong'); submit({ ok, hint: 'An axis cuts the shape into two halves that are mirror images of each other.' }); }));
+    q.explain = () => good === null ? 'A ' + sh.name + ' has no axes of symmetry.' : 'Line ' + nm[cands.findIndex(c => c.ok)] + ' is an axis: the two halves are mirror images.'; q.reveal = () => { };
+  }
+};
+
+/* ---------------- boss: docking ---------------- */
+const BASIC = [
+  { t: 'axial', ax: 'xaxis' }, { t: 'axial', ax: 'yaxis' }, { t: 'axial', ax: 'diag' },
+  { t: 'rot', c: [0, 0], deg: -90 }, { t: 'rot', c: [0, 0], deg: 90 }, { t: 'central', c: [0, 0] }
+];
+const sameMove = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function genPuzzle(n) {
+  for (let tries = 0; tries < 800; tries++) {
+    const sh = pick(SHAPES), off = [ri(-3, 1), ri(-3, 1)], start = sh.pts.map(p => [p[0] + off[0], p[1] + off[1]]);
+    let cur = start, chain = [], ok = true, usedT = false; const grow = Math.random() < .35;
+    for (let k = 0; k < n; k++) {
+      let mv;
+      if (!usedT && Math.random() < .5) { mv = { t: 'trans', a: ri(-5, 5), b: ri(-5, 5) }; if (!mv.a && !mv.b) mv.a = 2; usedT = true; }
+      else if (grow && !chain.some(m => m.t === 'enl') && k > 0) mv = pick([{ t: 'enl', c: [0, 0], k: 2 }, { t: 'enl', c: [0, 0], k: 0.5 }]);
+      else mv = pick(BASIC);
+      const nx = cur.map(p => apply(mv, p));
+      if (!nx.every(p => inB(p, 7) && isInt(p))) { ok = false; break; }
+      chain.push(mv); cur = nx;
+    }
+    if (!ok || same(start, cur) || chain.every(m => m.t === 'trans')) continue;
+    if (chain.some((m, i) => i && sameMove(m, chain[i - 1]) && m.t !== 'trans' && m.t !== 'enl')) continue;
+    if (!chain.some(m => m.t !== 'trans')) continue;
+    return { start, target: cur, par: n, chain };
+  }
+  const st = SHAPES[0].pts.map(p => [p[0] - 2, p[1] - 1]), mv = { t: 'axial', ax: 'xaxis' };
+  return { start: st, target: st.map(p => apply(mv, p)), par: 1, chain: [mv] };
+}
+function moveName(m) {
+  if (m.t === 'trans') return 'Slide ' + pt([m.a, m.b]);
+  if (m.t === 'axial') return 'Flip in ' + (m.ax === 'xaxis' ? 'x-axis' : m.ax === 'yaxis' ? 'y-axis' : 'y = x');
+  if (m.t === 'central') return 'Half turn about O';
+  if (m.t === 'rot') return 'Rotate ' + Math.abs(m.deg) + '\u00b0 ' + (m.deg > 0 ? 'anticlockwise' : 'clockwise');
+  return 'Enlarge \u00d7' + kTxt(m.k);
+}
+function startBoss() {
+  B = { puz: [2, 2, 3, 3, 3].map(genPuzzle), i: 0, score: 0, solved: 0, marks: [], a: 0, b: 0, busy: false };
+  app.innerHTML = '';
+  app.appendChild(html('div', { class: 'topbar' }, '<button class="ghost" id="back">\u2190 Mission map</button><div class="lvlname">Level 4 \u00b7 Docking Boss</div><div class="timer" id="tm">0s</div><div class="score">Score <b id="sc">0</b></div>'));
+  app.appendChild(html('div', { class: 'prog', id: 'prog' }, ''));
+  app.appendChild(html('div', { class: 'stage' }, '<div class="gridwrap" id="gw"></div><div class="side">' + orbitBox('') + '<div class="panel qbox" id="qbox"></div><div class="fb" id="fb" role="status"></div></div>'));
+  $('#back').addEventListener('click', () => { clearInterval(B && B.timer); home(); });
+  bossPuzzle();
+}
+function bossProg() { $('#prog').innerHTML = B.puz.map((p, i) => '<i class="' + (B.marks[i] || (i === B.i ? 'now' : '')) + '"></i>').join(''); }
+function bossDraw() {
+  const P = B.puz[B.i];
+  const svg = setGrid(gridSVG({ layers: [], over: '<polygon class="target" points="' + P.target.map(px).join(' ') + '"/>' + '<polygon class="obj" id="ship" points="' + B.cur.map(px).join(' ') + '"/>' }));
+  return svg;
+}
+function bossPuzzle() {
+  clearInterval(B.timer);
+  const P = B.puz[B.i]; B.cur = P.start; B.hist = []; B.moves = 0; B.log = []; B.t0 = Date.now(); B.busy = false; B.done = false; B.a = 0; B.b = 0; B.chkd = false;
+  bossProg(); $('#fb').className = 'fb'; $('#fb').innerHTML = '';
+  say('Dock the blue ship on the orange outline. Use the moves, and undo if you go the wrong way. Par is ' + P.par + ' moves.');
+  const mvs = [['flipx', BASIC[0]], ['flipy', BASIC[1]], ['diag', BASIC[2]], ['cw', BASIC[3]], ['acw', BASIC[4]], ['half', BASIC[5]], ['grow', { t: 'enl', c: [0, 0], k: 2 }], ['shrink', { t: 'enl', c: [0, 0], k: 0.5 }]];
+  $('#qbox').innerHTML = '<h3>Puzzle ' + (B.i + 1) + ' of 5 <span class="muted" style="font-size:14px">(par ' + P.par + ' moves)</span></h3><div class="moves" id="mv">' + mvs.map(m => '<button class="opt" data-k="' + m[0] + '">' + moveName(m[1]) + '</button>').join('') + '</div><div style="margin-top:8px"><b>Slide:</b> <span id="tvec" style="font-size:20px">' + vec(0, 0) + '</span></div>' + stp('a', 'Across (right +)', 0) + stp('b', 'Up (up +)', 0) + '<div class="row"><button class="btn teal" id="slide">Slide</button><button class="ghost" id="undo">\u21B6 Undo</button><button class="ghost" id="reset">Restart</button><button class="ghost" id="skip">Skip (0 pts)</button></div><div>Moves used: <b id="mc">0</b></div><div class="chips" id="log"></div>';
+  bossDraw();
+  const mm = Object.fromEntries(mvs);
+  $$('#mv .opt').forEach(b => b.addEventListener('click', () => doMove(mm[b.dataset.k])));
+  bindStp($('#qbox'), B, () => { $('#o_a').textContent = fmt(B.a); $('#o_b').textContent = fmt(B.b); $('#tvec').innerHTML = vec(B.a, B.b); });
+  $('#slide').addEventListener('click', () => { if (!B.a && !B.b) { say('Choose how far to slide first.'); return; } doMove({ t: 'trans', a: B.a, b: B.b }); });
+  $('#undo').addEventListener('click', undo); $('#reset').addEventListener('click', () => { if (B.busy || B.done) return; B.cur = P.start; B.hist = []; B.log = []; B.moves += 0; drawLog(); bossDraw(); });
+  $('#skip').addEventListener('click', () => { if (B.busy || B.done) return; endPuzzle(false); });
+  B.timer = setInterval(() => { const t = $('#tm'); if (t) t.textContent = Math.round((Date.now() - B.t0) / 1000) + 's'; }, 500);
+}
+function drawLog() { $('#log').innerHTML = B.log.map(n => '<span class="chip">' + esc(n) + '</span>').join(''); $('#mc').textContent = B.moves; }
+function doMove(m) {
+  if (B.busy || B.done) return;
+  const nx = B.cur.map(p => apply(m, p));
+  if (!nx.every(isInt)) { say('That would land between grid points. Try another move.'); $('#qbox').classList.remove('shake'); void $('#qbox').offsetWidth; $('#qbox').classList.add('shake'); return; }
+  B.busy = true; B.moves++;
+  const from = B.cur, svg = $('#gw svg'), ship = $('#ship');
+  const t0 = performance.now(), dur = REDUCED ? 1 : 650, ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  (function f(now) {
+    const t = Math.min(1, (now - t0) / dur); ship.setAttribute('points', from.map(p => px(interp(m, p, ease(t)))).join(' '));
+    if (t < 1) requestAnimationFrame(f); else {
+      B.hist.push({ pts: from, name: moveName(m) }); B.cur = nx; B.log.push(moveName(m)); B.busy = false; bossDraw(); drawLog();
+      if (same(B.cur, B.puz[B.i].target)) endPuzzle(true); else if (!nx.some(p => inB(p, 8))) say('The ship drifted off the screen. Use Undo.'); else say(pick(['Where did that land? Compare with the orange outline.', 'Try the next move, or undo if it drifted away.', 'Look at the orientation of the ship, not just its position.']));
+    }
+  })(t0);
+}
+function undo() { if (B.busy || B.done || !B.hist.length) return; const h = B.hist.pop(); B.cur = h.pts; B.log.pop(); drawLog(); bossDraw(); say('Undone. Try a different move.'); }
+function endPuzzle(win) {
+  B.done = true; clearInterval(B.timer);
+  const P = B.puz[B.i], t = (Date.now() - B.t0) / 1000;
+  let pts = 0;
+  if (win) { pts = Math.max(60, 200 - 25 * Math.max(0, B.moves - P.par)) + Math.round(100 * Math.max(0, Math.min(1, (90 - t) / 70))); B.solved++; B.marks[B.i] = B.moves <= P.par + 1 ? 'ok' : 'bad'; sparkle($('#gw'), 16); flash('#3ddc84'); }
+  else B.marks[B.i] = 'bad';
+  B.score += pts; $('#sc').textContent = B.score; bossProg();
+  const fb = $('#fb'); fb.className = 'fb show ' + (win ? 'good' : 'bad');
+  fb.innerHTML = win ? '<b>Docked! +' + pts + '</b><br>' + B.moves + ' moves (par ' + P.par + ') in ' + Math.round(t) + ' seconds.' : '<b>Skipped.</b><br>One route was: ' + P.chain.map(moveName).join(', then ') + '.';
+  say(win ? 'Perfect docking, pilot!' : 'Here is one route that works.');
+  $$('#qbox button').forEach(b => b.disabled = true);
+  const last = B.i === B.puz.length - 1, nb = html('button', { class: 'btn', id: 'nextq' }, last ? 'Finish mission' : 'Next puzzle \u2192');
+  const row = html('div', { class: 'row' }, ''); row.appendChild(nb); fb.appendChild(row);
+  nb.addEventListener('click', () => { if (last) { const L = LEVELS[3], pct = B.score / L.max, stars = pct >= .8 ? 3 : pct >= .6 ? 2 : pct >= .4 ? 1 : 0; resultsScreen(L, B.score, stars, B.solved + ' of 5 ships docked'); } else { B.i++; bossPuzzle(); } });
+}
+
+/* ---------------- lab ---------------- */
+function labScreen() {
+  const shape = SHAPES[5].pts.map(p => [p[0] - 2, p[1] - 2]);
+  const S = { obj: shape, cur: shape, chain: false, tr: { t: 'trans', a: 3, b: 2 } };
+  app.innerHTML = '';
+  app.appendChild(html('div', { class: 'topbar' }, '<button class="ghost" id="back">\u2190 Mission map</button><div class="lvlname">The Simulator</div>'));
+  app.appendChild(html('div', { class: 'stage' }, '<div class="gridwrap" id="gw"></div><div class="side">' + orbitBox('Pick a shape and a transformation, then press Transform. You can also type a command like \u201ctranslate 3 2\u201d or \u201crotate 90 cw\u201d.') + '<div class="panel qbox" id="qbox"></div><div class="panel" id="info"></div></div>'));
+  $('#back').addEventListener('click', home);
+  const P = { type: 'trans', a: 3, b: 2, ax: 'xaxis', k: 1, cx: 0, cy: 0, deg: 90, dir: 'acw', f: 2 };
+  const draw = (imgPts, extra) => { const svg = setGrid(gridSVG({ layers: [{ pts: S.obj, cls: 'obj', lab: true }].concat(imgPts ? [{ pts: imgPts, cls: 'img', lab: true, suf: '\u2032' }] : []), under: extra && extra.under || '', over: extra && extra.over || '' })); return svg; };
+  const build = () => {
+    const t = P.type, nums = (id, l, v, mn, mx) => '<label style="margin-right:10px">' + l + ' <input class="num-in" id="' + id + '" type="number" min="' + mn + '" max="' + mx + '" step="1" value="' + v + '"></label>';
+    let det = '';
+    if (t === 'trans') det = nums('pa', 'across', P.a, -9, 9) + nums('pb', 'up', P.b, -9, 9);
+    if (t === 'axial') det = '<select id="pax" class="sel-in"><option value="xaxis">x-axis</option><option value="yaxis">y-axis</option><option value="diag">line y = x</option><option value="vline">line x = k</option><option value="hline">line y = k</option></select> ' + nums('pk', 'k', P.k, -8, 8);
+    if (t === 'central') det = nums('pcx', 'centre x', P.cx, -8, 8) + nums('pcy', 'centre y', P.cy, -8, 8);
+    if (t === 'rot') det = nums('pcx', 'centre x', P.cx, -8, 8) + nums('pcy', 'centre y', P.cy, -8, 8) + '<select id="pdeg" class="sel-in"><option value="90">90\u00b0</option><option value="180">180\u00b0</option><option value="270">270\u00b0</option></select> <select id="pdir" class="sel-in"><option value="acw">anticlockwise</option><option value="cw">clockwise</option></select>';
+    if (t === 'enl') det = nums('pcx', 'centre x', P.cx, -8, 8) + nums('pcy', 'centre y', P.cy, -8, 8) + '<select id="pf" class="sel-in"><option value="0.5">\u00d7 \u00bd</option><option value="2" selected>\u00d7 2</option><option value="3">\u00d7 3</option><option value="-1">\u00d7 \u22121</option><option value="-2">\u00d7 \u22122</option></select>';
+    $('#qbox').innerHTML = '<h3>Choose a transformation</h3><div style="margin-bottom:6px"><select id="ptype" class="sel-in">' + TYPES.map(x => '<option value="' + x.id + '"' + (x.id === t ? ' selected' : '') + '>' + x.name + '</option>').join('') + '</select> <select id="pshape" class="sel-in">' + SHAPES.map((s, i) => '<option value="' + i + '">Shape ' + (i + 1) + '</option>').join('') + '</select></div><div>' + det + '</div><div class="row"><button class="btn" id="go">Transform</button><button class="ghost" id="rs">Reset</button><label><input type="checkbox" id="chain"' + (S.chain ? ' checked' : '') + '> Keep going from the image</label></div><div class="row"><input class="cmd" id="cmd" placeholder="Or type: translate 3 2, x-axis, rotate 90 cw, enlarge 2"><button class="btn teal" id="run">Run</button></div>';
+    $('#pshape').value = String(S.idx);
+    if (t === 'axial') { $('#pax').value = P.ax; }
+    if (t === 'rot') { $('#pdeg').value = String(P.deg); $('#pdir').value = P.dir; }
+    if (t === 'enl') $('#pf').value = String(P.f);
+    $('#ptype').addEventListener('change', () => { readP(); P.type = $('#ptype').value; build(); });
+    $('#pshape').addEventListener('change', () => { const sh = SHAPES[+$('#pshape').value]; S.idx = +$('#pshape').value; S.base = sh.pts; S.off = [-2, -2]; S.obj = sh.pts.map(p => [p[0] - 2, p[1] - 2]); S.cur = S.obj; draw(null); $('#info').innerHTML = ''; });
+    $('#chain').addEventListener('change', () => { S.chain = $('#chain').checked; });
+    $('#go').addEventListener('click', () => { readP(); run(); });
+    $('#rs').addEventListener('click', () => { S.obj = S.base.map(p => [p[0] + S.off[0], p[1] + S.off[1]]); S.cur = S.obj; draw(null); $('#info').innerHTML = ''; });
+    $('#run').addEventListener('click', () => { if (parseCmd($('#cmd').value)) { build(); run(); } else say('I did not understand that. Try: translate 3 2, x-axis, y-axis, origin, rotate 90 cw, enlarge 2.'); });
+    $('#cmd').addEventListener('keydown', e => { if (e.key === 'Enter') $('#run').click(); });
+  };
+  const num = id => { const e = $('#' + id); return e ? Math.round(+e.value || 0) : 0; };
+  const readP = () => { const t = P.type; if (t === 'trans') { P.a = num('pa'); P.b = num('pb'); } if (t === 'axial') { P.ax = $('#pax').value; P.k = num('pk'); } if (t === 'central') { P.cx = num('pcx'); P.cy = num('pcy'); } if (t === 'rot') { P.cx = num('pcx'); P.cy = num('pcy'); P.deg = +$('#pdeg').value; P.dir = $('#pdir').value; } if (t === 'enl') { P.cx = num('pcx'); P.cy = num('pcy'); P.f = +$('#pf').value; } };
+  const mk = () => {
+    const c = [P.cx, P.cy];
+    if (P.type === 'trans') return { t: 'trans', a: P.a, b: P.b };
+    if (P.type === 'axial') return { t: 'axial', ax: P.ax, k: P.k };
+    if (P.type === 'central') return { t: 'central', c };
+    if (P.type === 'rot') return { t: 'rot', c, deg: P.dir === 'acw' ? P.deg : -P.deg };
+    return { t: 'enl', c, k: P.f };
+  };
+  const parseCmd = s => {
+    s = s.toLowerCase().trim(); const ns = (s.match(/-?\d+(\.\d+)?/g) || []).map(Number); let m;
+    if (/trans|slide|move/.test(s) && ns.length >= 2) { P.type = 'trans'; P.a = ns[0]; P.b = ns[1]; return true; }
+    if (/x\s*-?\s*axis/.test(s)) { P.type = 'axial'; P.ax = 'xaxis'; return true; }
+    if (/y\s*-?\s*axis/.test(s)) { P.type = 'axial'; P.ax = 'yaxis'; return true; }
+    if (/y\s*=\s*x/.test(s)) { P.type = 'axial'; P.ax = 'diag'; return true; }
+    if ((m = s.match(/x\s*=\s*(-?\d+)/))) { P.type = 'axial'; P.ax = 'vline'; P.k = +m[1]; return true; }
+    if ((m = s.match(/y\s*=\s*(-?\d+)/))) { P.type = 'axial'; P.ax = 'hline'; P.k = +m[1]; return true; }
+    if (/rot|turn/.test(s) && ns.length) { P.type = 'rot'; const d = Math.abs(ns[0]) % 360; P.deg = [90, 180, 270].includes(d) ? d : 90; P.dir = /anti|acw|ccw|counter/.test(s) || !/cw|clock/.test(s) ? 'acw' : 'cw'; P.cx = 0; P.cy = 0; return true; }
+    if (/origin|central|point/.test(s)) { P.type = 'central'; P.cx = ns[0] !== undefined && ns.length >= 2 ? ns[0] : 0; P.cy = ns.length >= 2 ? ns[1] : 0; return true; }
+    if (/enl|scale|grow|shrink/.test(s)) { P.type = 'enl'; const fr = s.match(/(\d+)\s*\/\s*(\d+)/); P.f = fr ? +fr[1] / +fr[2] : (ns[0] || 2); if (![0.5, 2, 3, -1, -2].includes(P.f)) P.f = 2; P.cx = 0; P.cy = 0; return true; }
+    return false;
+  };
+  const run = () => {
+    const tr = mk(), from = S.chain ? S.cur : S.obj, img = from.map(p => apply(tr, p));
+    if (!img.every(p => Math.abs(p[0]) < 1e3)) return;
+    const ok = img.every(p => Number.isInteger(p[0] * 2) && Number.isInteger(p[1] * 2));
+    const svg = draw(img, { under: tr.t === 'axial' ? mirrorLine(tr) : '', over: tr.t === 'central' || tr.t === 'rot' || tr.t === 'enl' ? centreMark(tr.c, 'centre') : '' });
+    animateOn(svg, tr, from, 1500);
+    if (S.chain) S.cur = img;
+    const names = LETTERS;
+    $('#info').innerHTML = '<h3 style="margin-bottom:6px">' + describe(tr) + '</h3><div class="muted" style="margin-bottom:6px">Rule: ' + mapRule(tr) + '</div><table class="tbl" style="font-size:17px"><tr><th>Point</th><th></th><th>Image</th></tr>' + from.map((p, i) => '<tr><td>' + names[i] + pt(p) + '</td><td class="arrow">\u2192</td><td>' + names[i] + '\u2032' + pt(img.map ? img[i].map(v => Math.round(v * 100) / 100) : img[i]) + '</td></tr>').join('') + '</table>';
+    say(pick(['There it goes! Compare the blue and orange shapes.', 'Look at each corner: A goes to A\u2032.', 'Try another transformation, or keep going from the image.']));
+  };
+  S.idx = 5; S.base = SHAPES[5].pts; S.off = [-2, -2];
+  draw(null); build();
+}
+home();
+window.ORB = { Z: () => Z, B: () => B, apply, SHAPES, genPuzzle };
+</script>
+</body>
+</html>
